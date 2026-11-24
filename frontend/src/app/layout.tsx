@@ -7,6 +7,7 @@ import {
 import type { ReactNode } from "react";
 import { QuickExitListener } from "@/components/stealth/QuickExitListener";
 import { VaultAuthProvider } from "@/hooks/useVaultAuth";
+import { VaultDataProvider } from "@/hooks/useVaultData";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -47,8 +48,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <body className="min-h-screen antialiased">
         <VaultAuthProvider>
-          <QuickExitListener />
-          {children}
+          <VaultDataProvider>
+            <QuickExitListener />
+            {children}
+          </VaultDataProvider>
         </VaultAuthProvider>
       </body>
     </html>
