@@ -5,6 +5,7 @@ pydantic-settings>=2.6.1
 python-multipart>=0.0.19
 sqlalchemy[asyncio]>=2.0.36
 aiosqlite>=0.20.0
+aiomysql>=0.2.0
 cryptography>=44.0.0
 python-jose[cryptography]>=3.3.0
 bcrypt>=4.2.0
