@@ -24,6 +24,9 @@ backend/venv/
 .env.local
 .env.*.local
 
+# Internal documentation drafts
+markdown/
+
 # OS & Logs
 .DS_Store
 Thumbs.db
