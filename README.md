@@ -1,29 +1,69 @@
-# SamarSafe — Master Documentation Blueprint (SEVENT X)
+# SamarSafe — Zero-Trace Encrypted Evidence Vault & Legal Support Router
 
-**SamarSafe** adalah brankas bukti digital terenkripsi (*Zero-Trace Encrypted Evidence Vault*) dan navigator bantuan hukum berbasis web untuk penyintas Kekerasan Berbasis Gender (KBG) dan Kekerasan Berbasis Gender Online (KBGO) di Indonesia.
-
-Proyek ini dirancang khusus untuk cabang **Software Development (Kategori Website)** pada kompetisi **SEVENT X — Telkom University Purwokerto**, menyelaraskan **SDG 5: Gender Equality** dengan standar rekayasa perangkat lunak modern (Next.js App Router + FastAPI Python).
+**SamarSafe** adalah brankas bukti digital terenkripsi (*Zero-Trace Encrypted Evidence Vault*) dan navigator bantuan hukum berbasis web untuk penyintas Kekerasan Berbasis Gender (KBG) dan Kekerasan Berbasis Gender Online (KBGO) di Indonesia — dibangun untuk **SEVENT X (SDG 5: Gender Equality)** dengan arsitektur **Next.js App Router + FastAPI Python**.
 
 ---
 
-## Strategi Pengembangan (UI-First, Enterprise-Clean)
+## Fitur Utama
 
-1. **Fase 1 (Prioritas Utama): Modern UI/UX & Interactive Frontend (Next.js)**
-   - Membangun antarmuka *Stealth Mode* ("DapurHarian") dan *Vault Mode* ("SamarSafe") dengan standar **Anti-AI-Slop**.
-   - Memastikan seluruh *user flow* (pemicu rahasia, *Quick Exit*, *upload* bukti, *timeline* kronologi, direktori bantuan, verifikasi hash) berjalan mulus secara interaktif terlebih dahulu.
-2. **Fase 2: FastAPI Backend & Cryptography Engine (Python)**
-   - Menghubungkan *frontend* ke REST API FastAPI untuk enkripsi file **AES-256**, sidik jari integritas **SHA-256 + UTC Timestamp**, verifikasi publik, dan generasi **PDF Legal-Ready Dossier**.
-3. **Fase 3: Hardening, Deployment & Early Submission**
-   - *End-to-end testing*, *deployment* publik (Vercel + Render/Railway), audit repositori GitHub publik, penyusunan proposal, dan perekaman video demo 5 menit.
+1. **Stealth Mode ("DapurHarian" — `/` & `/resep/[slug]`)**
+   - Portal resep masakan rumahan Nusantara fungsional lengkap dengan pencarian, filter kategori, detail resep, serta metadata HTML dan favicon netral.
+   - **Secret Trigger:** Ketik PIN 6 digit demo (`882910`) atau `samarsafe` pada kolom pencarian resep, atau klik 3x ikon DapurHarian di footer untuk membuka modal autentikasi tersembunyi.
+2. **Quick Exit & Zero-Trace Security**
+   - Tombol melayang **Keluar Cepat** di topbar Vault dan pintasan keyboard global `ESC` **2x dalam 600ms**.
+   - Menghapus seluruh sesi/token in-memory + `sessionStorage.clear()` lalu menjalankan `window.location.replace("https://www.google.com")` agar tombol *Back* tidak kembali ke brankas.
+   - Nol `localStorage` dan nol *persistent cookie* untuk data Vault, dilengkapi **Auto-Lock 10 menit**.
+3. **Encrypted Evidence Vault (`/vault/evidence`)**
+   - Enkripsi *at-rest* **AES-256 (Fernet)** dengan nama objek acak `UUIDv4.enc` (zero plaintext on disk).
+   - Sidik jari integritas **SHA-256** + **UTC Timestamp** otomatis.
+   - **Trauma-Informed UX:** Pratinjau gambar buram default (`blur(16px)`) dengan tombol *"Tampilkan"* / *"Sembunyikan"*.
+4. **Smart Chronology Builder (`/vault/chronology`)**
+   - Formulir pencatatan kejadian 3 tahap dengan bahasa non-menghakimi dan lini masa kronologis interaktif.
+5. **Legal-Ready PDF Dossier (`/vault/dossier`)**
+   - Ekspor berkas siap lapor (**ReportLab PDF** di backend FastAPI + fallback print-ready) berisi ringkasan kasus (mendukung Mode Anonim), tabel kronologi, inventaris SHA-256, dan *disclaimer* hukum.
+6. **Legal & Support Router (`/vault/support`) & Public Integrity Verifier (`/verify`)**
+   - Direktori lembaga bantuan hukum & psikologis terverifikasi (SAPA 129, Komnas Perempuan, SAFEnet, LBH APIK, UPTD PPA) dengan filter provinsi & jenis layanan + checklist persiapan melapor.
+   - Halaman publik `/verify` tanpa login bagi pendamping/LBH untuk mencocokkan sidik jari SHA-256 file asli (**TERVERIFIKASI** vs **TIDAK COCOK**).
 
 ---
 
-## Daftar Dokumen dalam Paket Ini
+## Struktur Monorepo
 
-| File | Isi Utama |
-| :--- | :--- |
-| `README.md` | Ringkasan proyek, strategi *UI-First*, dan indeks seluruh dokumentasi. |
-| `REQUIREMENT.md` | Spesifikasi kebutuhan fungsional (FR-01 s.d. FR-08), non-fungsional, persona, dan pemetaan rubrik penilaian SEVENT X. |
-| `DESIGN.md` | Manifesto **Anti-AI-Slop**, dual-tema (*DapurHarian* vs *SamarSafe*), token CSS siap pakai, tipografi editorial, registri ikon (`lucide-react`), *wireframe*, dan WCAG 2.1 AA. |
-| `ARCHITECTURE_AND_STANDARDS.md` | *Tech stack* Next.js + FastAPI, struktur folder *enterprise*, protokol AES-256 & SHA-256, kontrak OpenAPI v1, skema PostgreSQL/Supabase, `requirements.txt`, dan aturan *clean code*. |
-| `SPRINT_AND_SUBMISSION_PLAN.md` | Jadwal eksekusi 6 hari (target *submit* lebih awal untuk *tiebreaker*), pembagian peran tim, dan skrip video demo 5 menit. |
+```text
+samarsafe/
+├── frontend/          # Next.js 15 App Router, React 19, TypeScript strict, Tailwind CSS v4
+└── backend/           # FastAPI Python, SQLAlchemy 2.0 Async, AES-256 Fernet, SHA-256, ReportLab PDF
+```
+
+---
+
+## Menjalankan Secara Lokal
+
+### 1. Frontend (Next.js)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Buka `http://localhost:3000`. Untuk masuk ke Vault demo, ketik `882910` pada kolom pencarian resep.
+
+### 2. Backend (FastAPI)
+```bash
+cd backend
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env
+uvicorn app.main:app --reload --port 8000
+```
+Dokumentasi OpenAPI interaktif tersedia di `http://localhost:8000/docs`.
+
+### 3. Pengujian & Verifikasi Kualitas Kode
+```bash
+# Frontend
+cd frontend && npx tsc --noEmit && npm run lint
+
+# Backend
+cd backend && ruff check . && pytest
+```
