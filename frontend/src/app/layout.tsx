@@ -6,6 +6,7 @@ import {
 } from "next/font/google";
 import type { ReactNode } from "react";
 import { QuickExitListener } from "@/components/stealth/QuickExitListener";
+import { SurfaceGrain } from "@/components/ui/SurfaceGrain";
 import { VaultAuthProvider } from "@/hooks/useVaultAuth";
 import { VaultDataProvider } from "@/hooks/useVaultData";
 import "./globals.css";
@@ -19,7 +20,8 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 
 const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
   variable: "--font-newsreader",
   display: "swap",
 });
@@ -47,6 +49,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${plusJakartaSans.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen antialiased">
+        <SurfaceGrain />
         <VaultAuthProvider>
           <VaultDataProvider>
             <QuickExitListener />
