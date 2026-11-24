@@ -33,11 +33,11 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "DapurHarian — Resep Masakan Rumahan Sederhana untuk Setiap Hari",
-    template: "%s | DapurHarian",
+    default: "SamarSafe — Brankas Bukti Digital & Pusat Pelaporan Aman",
+    template: "%s",
   },
   description:
-    "Kumpulan resep masakan rumahan Indonesia yang praktis, lezat, dan mudah diikuti untuk hidangan keluarga sehari-hari.",
+    "Brankas bukti digital terenkripsi AES-256, segel integritas SHA-256, dan pusat pelaporan terpandu untuk perlindungan penyintas KBG dan KBGO di Indonesia.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

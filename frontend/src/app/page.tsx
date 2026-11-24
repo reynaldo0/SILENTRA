@@ -1,263 +1,361 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { RecipeCard } from "@/components/stealth/RecipeCard";
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { SecretUnlockModal } from "@/components/stealth/SecretUnlockModal";
-import { StealthFooter } from "@/components/stealth/StealthFooter";
-import { StealthHeader } from "@/components/stealth/StealthHeader";
-import { StealthSearchBar } from "@/components/stealth/StealthSearchBar";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { QuickExitButton } from "@/components/vault/QuickExitButton";
+import { useVaultAuth } from "@/hooks/useVaultAuth";
 import { AppIcons, ICON_STROKE_WIDTH } from "@/lib/icon-map";
-import { MOCK_RECIPES, RECIPE_CATEGORIES } from "@/lib/mock-data";
-import type { RecipeCategory } from "@/types/vault";
 
-const LOCAL_INGREDIENTS = [
+const WORKFLOW_STEPS = [
   {
-    name: "Lengkuas & Serai",
-    usage: "Membuat kuah soto, sayur asem, dan ayam ungkep lebih harum tanpa penyedap berlebih.",
+    number: "01",
+    title: "Amankan Bukti",
+    description:
+      "Unggah tangkapan layar, foto, audio, atau dokumen. File dienkripsi AES-256 dan disegel dengan sidik jari SHA-256 serta UTC timestamp.",
+    iconKey: "encrypted" as const,
   },
   {
-    name: "Terasi Udang Bakar",
-    usage: "Cukup setengah sendok teh untuk memperdalam rasa sambal dan tumis sayur hijau.",
+    number: "02",
+    title: "Susun Kronologi",
+    description:
+      "Catat urutan kejadian secara bertahap dengan bahasa non-menghakimi dan tautkan setiap kejadian ke bukti terkait di brankas.",
+    iconKey: "calendar" as const,
   },
   {
-    name: "Daun Jeruk & Daun Salam",
-    usage: "Buang tulang daun jeruk sebelum diiris agar aroma segarnya keluar tanpa rasa pahit.",
-  },
-];
-
-const COOKING_TIPS = [
-  {
-    title: "Menumis Bumbu Hingga Benar-Benar Matang",
-    detail:
-      "Gunakan api sedang-kecil saat menumis bumbu halus sampai minyak sedikit terpisah agar kuah tidak berbau langu.",
+    number: "03",
+    title: "Pusat Pelaporan Terpandu",
+    description:
+      "Cek kesiapan berkas otomatis, lalu pilih kirim laporan langsung ke lembaga mitra (Consent-Based) atau unduh Paket Lapor Mandiri PDF.",
+    iconKey: "reportCenter" as const,
   },
   {
-    title: "Menjaga Sayuran Tetap Hijau Cerah",
-    detail:
-      "Masukkan sayuran berdaun seperti kangkung atau daun melinjo di tahap paling akhir selama 1 hingga 3 menit saja.",
-  },
-  {
-    title: "Stok Lauk Ungkep untuk 3 Hari",
-    detail:
-      "Simpan ayam ungkep lengkuas dan tempe orek dalam wadah tertutup rapat di kulkas agar persiapan makan lebih cepat.",
+    number: "04",
+    title: "Tindak Lanjut Pendamping",
+    description:
+      "Pantau status penanganan (SUBMITTED hingga CLOSED), bertukar pesan aman di dalam brankas, dan cabut akses lembaga kapan saja.",
+    iconKey: "handshake" as const,
   },
 ];
 
-export default function StealthHomePage() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<
-    "Semua" | RecipeCategory
-  >("Semua");
-  const [isUnlockModalOpen, setIsUnlockModalOpen] = useState(false);
-  const [prefilledPin, setPrefilledPin] = useState("");
+export default function SamarSafeLandingPage() {
+  const router = useRouter();
+  const { unlockWithCredentials } = useVaultAuth();
+  const [isUnlockOpen, setIsUnlockOpen] = useState(false);
+  const [isLaunchingDemo, setIsLaunchingDemo] = useState(false);
 
-  const BookIcon = AppIcons.recipeBook;
-  const TipIcon = AppIcons.tip;
+  const BrandIcon = AppIcons.vaultBrand;
+  const LockIcon = AppIcons.encrypted;
+  const WalletIcon = AppIcons.wallet;
+  const VerifiedIcon = AppIcons.verified;
+  const OrgIcon = AppIcons.organization;
+  const ArrowRightIcon = AppIcons.arrowRight;
 
-  const filteredRecipes = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLowerCase();
-
-    return MOCK_RECIPES.filter((recipe) => {
-      const matchesCategory =
-        selectedCategory === "Semua" || recipe.category === selectedCategory;
-
-      if (!matchesCategory) return false;
-      if (!normalizedQuery) return true;
-
-      const haystack = [
-        recipe.title,
-        recipe.summary,
-        recipe.region,
-        recipe.category,
-        ...recipe.ingredients,
-        ...recipe.seasonings,
-      ]
-        .join(" ")
-        .toLowerCase();
-
-      return haystack.includes(normalizedQuery);
-    });
-  }, [searchQuery, selectedCategory]);
-
-  const handleOpenSecretModal = (candidatePin?: string) => {
-    setPrefilledPin(candidatePin ?? "");
-    setIsUnlockModalOpen(true);
+  const handleOneClickSurvivorDemo = async () => {
+    setIsLaunchingDemo(true);
+    const res = await unlockWithCredentials("melati-aman", "882910");
+    setIsLaunchingDemo(false);
+    if (res.ok) {
+      router.push("/vault");
+    } else {
+      setIsUnlockOpen(true);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-[var(--stealth-bg)] text-[var(--stealth-ink)]">
-      <StealthHeader />
+    <div className="min-h-screen bg-[var(--vault-bg)] text-[var(--vault-ink)]">
+      {/* Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-[var(--vault-border)] bg-[var(--vault-surface)]">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2.5 text-[var(--vault-ink)]"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--vault-primary)] text-white">
+              <BrandIcon className="h-5 w-5" strokeWidth={ICON_STROKE_WIDTH} />
+            </span>
+            <span className="text-base font-semibold tracking-tight">
+              SamarSafe
+            </span>
+          </Link>
+
+          <nav
+            aria-label="Navigasi utama"
+            className="hidden items-center gap-6 md:flex"
+          >
+            <a
+              href="#cara-kerja"
+              className="text-sm font-medium text-[var(--vault-muted)] hover:text-[var(--vault-primary)] transition-colors"
+            >
+              Cara Kerja
+            </a>
+            <a
+              href="#alur-lapor"
+              className="text-sm font-medium text-[var(--vault-muted)] hover:text-[var(--vault-primary)] transition-colors"
+            >
+              Alur Lapor
+            </a>
+            <Link
+              href="/verify"
+              className="text-sm font-medium text-[var(--vault-muted)] hover:text-[var(--vault-primary)] transition-colors"
+            >
+              Verifikasi SHA-256
+            </Link>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <Link
+              href="/saku"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--vault-border)] bg-[var(--vault-surface)] px-3 text-xs font-medium text-[var(--vault-ink)] hover:bg-[var(--vault-bg)] sm:px-3.5 sm:text-sm"
+            >
+              <WalletIcon
+                className="h-4 w-4 text-[var(--vault-primary)]"
+                strokeWidth={ICON_STROKE_WIDTH}
+              />
+              <span className="hidden sm:inline">Mode Kamuflase</span>
+            </Link>
+            <QuickExitButton compact />
+          </div>
+        </div>
+      </header>
 
       <main>
-        {/* Hero Editorial Section */}
-        <section className="border-b border-[var(--stealth-border)] bg-[var(--stealth-surface)]">
-          <div className="mx-auto max-w-4xl px-4 py-12 text-center sm:px-6 sm:py-16 lg:px-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--stealth-accent)]">
-              Katalog Resep Nusantara
-            </p>
-            <h1 className="mt-3 font-serif text-3xl font-semibold leading-tight tracking-tight text-[var(--stealth-ink)] sm:text-5xl">
-              Masakan Rumahan Sederhana untuk Setiap Hari
+        {/* Hero Section */}
+        <section className="border-b border-[var(--vault-border)] bg-[var(--vault-surface)]">
+          <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone="vault-primary">
+                SDG 5 — Perlindungan Penyintas KBG &amp; KBGO
+              </Badge>
+              <Badge tone="vault-verified">
+                Zero-Trace • Enkripsi AES-256 &amp; SHA-256
+              </Badge>
+            </div>
+
+            <h1 className="mt-5 max-w-3xl font-serif text-3xl font-semibold leading-tight tracking-tight text-[var(--vault-ink)] sm:text-5xl">
+              Amankan Bukti Digital Tanpa Jejak, Laporkan dengan Kendali Penuh.
             </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[var(--stealth-muted)] sm:text-base">
-              Temukan ide menu harian berbahan pasar lokal yang mudah diikuti,
-              lengkap dengan takaran bumbu yang jelas dan waktu memasak realistis.
+
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--vault-muted)] sm:text-lg">
+              SamarSafe melindungi bukti kekerasan Anda dengan enkripsi{" "}
+              <strong className="font-semibold text-[var(--vault-ink)]">
+                AES-256
+              </strong>{" "}
+              dan sidik jari integritas{" "}
+              <strong className="font-semibold text-[var(--vault-ink)]">
+                SHA-256 + UTC Timestamp
+              </strong>{" "}
+              tanpa instalasi aplikasi, dilengkapi mode kamuflase netral dan
+              pusat pelaporan terpandu ke lembaga hukum terverifikasi.
             </p>
 
-            <StealthSearchBar
-              query={searchQuery}
-              onQueryChange={setSearchQuery}
-              onSecretTrigger={handleOpenSecretModal}
-            />
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Button
+                variant="vault-primary"
+                size="lg"
+                onClick={() => setIsUnlockOpen(true)}
+              >
+                <LockIcon className="h-4 w-4" strokeWidth={ICON_STROKE_WIDTH} />
+                Mulai Amankan Bukti &amp; Lapor
+              </Button>
+
+              <Link
+                href="/saku"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--vault-border)] bg-[var(--vault-surface)] px-5 text-sm font-medium text-[var(--vault-ink)] hover:bg-[var(--vault-bg)] transition-colors sm:text-base"
+              >
+                <WalletIcon
+                  className="h-4 w-4 text-[var(--vault-primary)]"
+                  strokeWidth={ICON_STROKE_WIDTH}
+                />
+                Aktifkan Mode Kamuflase (/saku)
+              </Link>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--vault-border)] pt-6 text-xs text-[var(--vault-muted)]">
+              <span>Nol localStorage &amp; nol cookie permanen</span>
+              <span>Pratinjau bukti buram default (16px)</span>
+              <span>Tekan ESC 2x untuk keluar instan ke Google</span>
+            </div>
           </div>
         </section>
 
-        {/* Filter Kategori & Grid Resep */}
+        {/* Visual Stepper 4 Langkah */}
         <section
-          id="koleksi-resep"
-          className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8"
+          id="cara-kerja"
+          className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8"
         >
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div
-              role="group"
-              aria-label="Filter kategori resep"
-              className="flex flex-wrap items-center gap-2"
-            >
-              {RECIPE_CATEGORIES.map((category) => {
-                const isActive = selectedCategory === category;
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => setSelectedCategory(category)}
-                    className={`min-h-[40px] rounded-full px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
-                      isActive
-                        ? "bg-[var(--stealth-accent)] text-white"
-                        : "border border-[var(--stealth-border)] bg-[var(--stealth-surface)] text-[var(--stealth-muted)] hover:bg-[var(--stealth-tag-bg)] hover:text-[var(--stealth-ink)]"
-                    }`}
-                  >
-                    {category}
-                  </button>
-                );
-              })}
-            </div>
-
-            <p className="text-sm text-[var(--stealth-muted)]" aria-live="polite">
-              Menampilkan{" "}
-              <span className="font-semibold text-[var(--stealth-ink)]">
-                {filteredRecipes.length}
-              </span>{" "}
-              resep
+          <div id="alur-lapor" className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--vault-primary)]">
+              Alur Perlindungan End-to-End
             </p>
+            <h2 className="mt-2 font-serif text-2xl font-semibold text-[var(--vault-ink)] sm:text-3xl">
+              Empat Langkah Terpandu dari Pengamanan hingga Pendampingan Hukum
+            </h2>
           </div>
 
-          {filteredRecipes.length > 0 ? (
-            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredRecipes.map((recipe, index) => (
-                <RecipeCard
-                  key={recipe.slug}
-                  recipe={recipe}
-                  priority={index < 3}
-                />
-              ))}
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {WORKFLOW_STEPS.map((step) => {
+              const StepIcon = AppIcons[step.iconKey];
+              return (
+                <article
+                  key={step.number}
+                  className="flex flex-col rounded-[var(--radius-md)] border border-[var(--vault-border)] bg-[var(--vault-surface)] p-5 shadow-[var(--shadow-subtle)]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs font-semibold text-[var(--vault-primary)]">
+                      {step.number}
+                    </span>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--vault-primary-soft)] text-[var(--vault-primary)]">
+                      <StepIcon
+                        className="h-4 w-4"
+                        strokeWidth={ICON_STROKE_WIDTH}
+                      />
+                    </span>
+                  </div>
+                  <h3 className="mt-4 text-base font-semibold text-[var(--vault-ink)]">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--vault-muted)]">
+                    {step.description}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Panel Evaluasi Juri (1-Click Demo Launcher) */}
+        <section
+          aria-labelledby="demo-launcher-heading"
+          className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8"
+        >
+          <div className="rounded-[var(--radius-lg)] border border-[var(--vault-border)] bg-[var(--vault-surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--vault-border)] pb-4">
+              <div>
+                <Badge tone="vault-primary">
+                  Panel Evaluasi Juri — SEVENT X
+                </Badge>
+                <h2
+                  id="demo-launcher-heading"
+                  className="mt-2 font-serif text-xl font-semibold text-[var(--vault-ink)] sm:text-2xl"
+                >
+                  Uji Cepat Seluruh Alur SamarSafe (1-Click Demo Launcher)
+                </h2>
+              </div>
+              <p className="font-mono text-xs text-[var(--vault-muted)]">
+                Access Code Aktivasi Baru: SEVENTX2026
+              </p>
             </div>
-          ) : (
-            <div className="mt-10 rounded-[var(--radius-md)] border border-[var(--stealth-border)] bg-[var(--stealth-surface)] px-6 py-12 text-center">
-              <p className="font-serif text-xl font-medium text-[var(--stealth-ink)]">
-                Resep tidak ditemukan
-              </p>
-              <p className="mt-2 text-sm text-[var(--stealth-muted)]">
-                Coba gunakan kata kunci bahan lain seperti &ldquo;tempe&rdquo;,
-                &ldquo;soto&rdquo;, atau &ldquo;sambal&rdquo;.
-              </p>
+
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <button
                 type="button"
-                onClick={() => {
-                  setSearchQuery("");
-                  setSelectedCategory("Semua");
-                }}
-                className="mt-5 min-h-[44px] rounded-[var(--radius-sm)] border border-[var(--stealth-border)] bg-[var(--stealth-bg)] px-4 py-2 text-sm font-medium text-[var(--stealth-ink)] hover:bg-[var(--stealth-tag-bg)] cursor-pointer"
+                disabled={isLaunchingDemo}
+                onClick={handleOneClickSurvivorDemo}
+                className="flex flex-col justify-between rounded-[var(--radius-md)] border border-[var(--vault-primary)] bg-[var(--vault-primary-soft)] p-4 text-left transition-colors hover:bg-[#CCFBF1]/70 cursor-pointer"
               >
-                Tampilkan Semua Resep
-              </button>
-            </div>
-          )}
-        </section>
-
-        {/* Bahan Lokal & Tips Masak Editorial Sections */}
-        <section
-          id="bahan-lokal"
-          className="mx-auto mt-16 max-w-6xl px-4 sm:px-6 lg:px-8"
-        >
-          <div className="border-t border-[var(--stealth-border)] pt-12">
-            <div className="flex items-center gap-2 text-[var(--stealth-accent)]">
-              <BookIcon className="h-4 w-4" strokeWidth={ICON_STROKE_WIDTH} />
-              <span className="text-xs font-semibold uppercase tracking-[0.12em]">
-                Panduan Dapur
-              </span>
-            </div>
-            <h2 className="mt-2 font-serif text-2xl font-semibold text-[var(--stealth-ink)] sm:text-3xl">
-              Bahan Lokal Andalan Dapur Rumahan
-            </h2>
-
-            <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
-              {LOCAL_INGREDIENTS.map((item) => (
-                <div
-                  key={item.name}
-                  className="rounded-[var(--radius-md)] border border-[var(--stealth-border)] bg-[var(--stealth-surface)] p-5"
-                >
-                  <h3 className="font-serif text-lg font-semibold text-[var(--stealth-ink)]">
-                    {item.name}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--stealth-muted)]">
-                    {item.usage}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section
-          id="tips-masak"
-          className="mx-auto mt-14 max-w-6xl px-4 sm:px-6 lg:px-8"
-        >
-          <div className="rounded-[var(--radius-lg)] border border-[var(--stealth-border)] bg-[var(--stealth-surface)] p-6 sm:p-8">
-            <div className="flex items-center gap-2 text-[var(--stealth-accent)]">
-              <TipIcon className="h-4 w-4" strokeWidth={ICON_STROKE_WIDTH} />
-              <span className="text-xs font-semibold uppercase tracking-[0.12em]">
-                Tips Masak Harian
-              </span>
-            </div>
-            <h2 className="mt-2 font-serif text-2xl font-semibold text-[var(--stealth-ink)]">
-              Kebiasaan Kecil Agar Masakan Lebih Konsisten
-            </h2>
-
-            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-              {COOKING_TIPS.map((tip, idx) => (
-                <div key={tip.title}>
-                  <span className="font-mono text-xs font-medium text-[var(--stealth-accent)]">
-                    0{idx + 1}
+                <div>
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--vault-primary)] text-white">
+                    <LockIcon className="h-4 w-4" strokeWidth={ICON_STROKE_WIDTH} />
                   </span>
-                  <h3 className="mt-1.5 text-base font-semibold text-[var(--stealth-ink)]">
-                    {tip.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--stealth-muted)]">
-                    {tip.detail}
+                  <p className="mt-3 text-sm font-semibold text-[var(--vault-ink)]">
+                    {isLaunchingDemo
+                      ? "Membuka Brankas..."
+                      : "Masuk Demo Penyintas"}
+                  </p>
+                  <p className="mt-1 font-mono text-[11px] text-[var(--vault-muted)]">
+                    melati-aman / 882910
                   </p>
                 </div>
-              ))}
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[var(--vault-primary)]">
+                  Buka /vault
+                  <ArrowRightIcon className="h-3.5 w-3.5" strokeWidth={ICON_STROKE_WIDTH} />
+                </span>
+              </button>
+
+              <Link
+                href="/saku"
+                className="flex flex-col justify-between rounded-[var(--radius-md)] border border-[var(--vault-border)] bg-[var(--vault-bg)] p-4 text-left transition-colors hover:border-[var(--vault-primary)]"
+              >
+                <div>
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--vault-surface)] text-[var(--vault-ink)] border border-[var(--vault-border)]">
+                    <WalletIcon className="h-4 w-4" strokeWidth={ICON_STROKE_WIDTH} />
+                  </span>
+                  <p className="mt-3 text-sm font-semibold text-[var(--vault-ink)]">
+                    Uji Mode Kamuflase
+                  </p>
+                  <p className="mt-1 text-xs text-[var(--vault-muted)]">
+                    SakuHarian netral gender (ketik 882910 di pencarian)
+                  </p>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[var(--vault-primary)]">
+                  Buka /saku
+                  <ArrowRightIcon className="h-3.5 w-3.5" strokeWidth={ICON_STROKE_WIDTH} />
+                </span>
+              </Link>
+
+              <Link
+                href="/mitra/login"
+                className="flex flex-col justify-between rounded-[var(--radius-md)] border border-[var(--vault-border)] bg-[var(--vault-bg)] p-4 text-left transition-colors hover:border-[var(--vault-primary)]"
+              >
+                <div>
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--vault-surface)] text-[var(--vault-ink)] border border-[var(--vault-border)]">
+                    <OrgIcon className="h-4 w-4" strokeWidth={ICON_STROKE_WIDTH} />
+                  </span>
+                  <p className="mt-3 text-sm font-semibold text-[var(--vault-ink)]">
+                    Portal Pendamping Mitra
+                  </p>
+                  <p className="mt-1 text-xs text-[var(--vault-muted)]">
+                    Staf LBH APIK / UPTD PPA &amp; Zero-Knowledge Admin
+                  </p>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[var(--vault-primary)]">
+                  Buka /mitra/login
+                  <ArrowRightIcon className="h-3.5 w-3.5" strokeWidth={ICON_STROKE_WIDTH} />
+                </span>
+              </Link>
+
+              <Link
+                href="/verify"
+                className="flex flex-col justify-between rounded-[var(--radius-md)] border border-[var(--vault-border)] bg-[var(--vault-bg)] p-4 text-left transition-colors hover:border-[var(--vault-primary)]"
+              >
+                <div>
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--vault-surface)] text-[var(--vault-ink)] border border-[var(--vault-border)]">
+                    <VerifiedIcon className="h-4 w-4" strokeWidth={ICON_STROKE_WIDTH} />
+                  </span>
+                  <p className="mt-3 text-sm font-semibold text-[var(--vault-ink)]">
+                    Verifikator Publik
+                  </p>
+                  <p className="mt-1 text-xs text-[var(--vault-muted)]">
+                    Uji integritas file asli dengan SHA-256 tanpa login
+                  </p>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[var(--vault-primary)]">
+                  Buka /verify
+                  <ArrowRightIcon className="h-3.5 w-3.5" strokeWidth={ICON_STROKE_WIDTH} />
+                </span>
+              </Link>
             </div>
           </div>
         </section>
       </main>
 
-      <StealthFooter onSecretTrigger={() => handleOpenSecretModal()} />
+      <footer className="border-t border-[var(--vault-border)] bg-[var(--vault-surface)]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-[var(--vault-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <p>
+            SamarSafe — Zero-Trace Encrypted Evidence Vault &amp; Legal Support
+            Router (SDG 5).
+          </p>
+          <p>Darurat 24 Jam: SAPA 129 • Kepolisian 110</p>
+        </div>
+      </footer>
 
       <SecretUnlockModal
-        isOpen={isUnlockModalOpen}
-        onClose={() => setIsUnlockModalOpen(false)}
-        prefilledPin={prefilledPin}
+        isOpen={isUnlockOpen}
+        onClose={() => setIsUnlockOpen(false)}
       />
     </div>
   );
