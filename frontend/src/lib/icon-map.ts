@@ -25,6 +25,7 @@ import {
   ChevronRight,
   AlertTriangle,
   ArrowLeft,
+  ArrowRight,
   Users,
   X,
   BookOpen,
@@ -37,17 +38,26 @@ import {
   BarChart3,
   Building2,
   Send,
+  Wallet,
+  ClipboardCheck,
+  CheckCircle2,
+  Circle,
+  FileCheck2,
+  EyeOff as Camouflage,
 } from "lucide-react";
 
 export const ICON_STROKE_WIDTH = 1.75;
 
 export const AppIcons = {
-  // Stealth Mode (DapurHarian)
+  // Stealth Mode (SakuHarian & DapurHarian)
   stealthBrand: UtensilsCrossed,
+  wallet: Wallet,
+  camouflage: Camouflage,
   search: Search,
   cookTime: Clock,
   servings: Users,
   back: ArrowLeft,
+  arrowRight: ArrowRight,
   close: X,
   recipeBook: BookOpen,
   chef: ChefHat,
@@ -63,7 +73,7 @@ export const AppIcons = {
   warning: AlertTriangle,
   key: KeyRound,
 
-  // Evidence & Chronology
+  // Evidence, Chronology & Guided Report
   upload: UploadCloud,
   document: FileText,
   exportPdf: FileDown,
@@ -75,6 +85,10 @@ export const AppIcons = {
   copied: Check,
   add: Plus,
   chevronRight: ChevronRight,
+  reportCenter: ClipboardCheck,
+  checkCircle: CheckCircle2,
+  circle: Circle,
+  caseTicket: FileCheck2,
 
   // Support Router, Handoff & Mitra/Admin
   location: MapPin,

@@ -20,7 +20,7 @@ export function useAutoLock(enabled = true) {
       }
       timerRef.current = setTimeout(() => {
         wipeSession();
-        router.replace("/");
+        router.replace("/saku");
       }, AUTO_LOCK_MS);
     };
 
