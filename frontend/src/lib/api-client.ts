@@ -55,3 +55,39 @@ export async function apiRequest<TResponse>(
 
   return (await response.json()) as TResponse;
 }
+
+export async function apiDownloadBlob(
+  path: string,
+  options: RequestInit = {},
+): Promise<Blob> {
+  const headers = new Headers(options.headers);
+  const token = getInMemoryToken();
+
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  if (
+    !(options.body instanceof FormData) &&
+    !headers.has("Content-Type") &&
+    options.body
+  ) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers,
+    credentials: "omit",
+  });
+
+  if (!response.ok) {
+    const err: ApiError = {
+      status: response.status,
+      message: "Gagal mengunduh dokumen dari server.",
+    };
+    throw err;
+  }
+
+  return await response.blob();
+}

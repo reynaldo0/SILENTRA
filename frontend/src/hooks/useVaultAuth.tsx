@@ -4,10 +4,13 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import { registerTokenProvider } from "@/lib/api-client";
 import { DEMO_VAULT_PASSPHRASE, DEMO_VAULT_PIN } from "@/lib/mock-data";
 import type { VaultSession } from "@/types/vault";
 
@@ -38,6 +41,12 @@ export function VaultAuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<VaultSession>(INITIAL_SESSION);
   const [registeredAccount, setRegisteredAccount] =
     useState<RegisteredAccount | null>(null);
+  const tokenRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    tokenRef.current = session.accessToken;
+    registerTokenProvider(() => tokenRef.current);
+  }, [session.accessToken]);
 
   const unlockWithPin = useCallback(
     (rawPin: string): { ok: boolean; error?: string } => {

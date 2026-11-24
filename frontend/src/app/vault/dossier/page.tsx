@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useVaultAuth } from "@/hooks/useVaultAuth";
 import { useVaultData } from "@/hooks/useVaultData";
+import { apiDownloadBlob } from "@/lib/api-client";
 import { formatUtcTimestamp, truncateHash } from "@/lib/crypto-client";
 import { AppIcons, ICON_STROKE_WIDTH } from "@/lib/icon-map";
 
@@ -19,6 +20,7 @@ export default function VaultDossierPage() {
     evidences.map((item) => item.id),
   );
   const [anonymousMode, setAnonymousMode] = useState(true);
+  const [isExporting, setIsExporting] = useState(false);
 
   const ExportIcon = AppIcons.exportPdf;
   const WarningIcon = AppIcons.warning;
@@ -50,9 +52,32 @@ export default function VaultDossierPage() {
     );
   };
 
-  const handlePrintPdf = () => {
-    if (typeof window !== "undefined") {
-      window.print();
+  const handleExportPdf = async () => {
+    setIsExporting(true);
+    try {
+      const pdfBlob = await apiDownloadBlob("/dossier/export", {
+        method: "POST",
+        body: JSON.stringify({
+          chronology_ids: selectedChronologyIds,
+          evidence_ids: selectedEvidenceIds,
+          anonymous_mode: anonymousMode,
+        }),
+      });
+      const url = URL.createObjectURL(pdfBlob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `SamarSafe_Dossier_${new Date().toISOString().slice(0, 10)}.pdf`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      // Fallback mulus ke print-to-PDF browser bila backend lokal belum aktif
+      if (typeof window !== "undefined") {
+        window.print();
+      }
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -74,13 +99,14 @@ export default function VaultDossierPage() {
 
         <Button
           variant="vault-primary"
-          onClick={handlePrintPdf}
+          onClick={handleExportPdf}
           disabled={
-            includedChronology.length === 0 && includedEvidences.length === 0
+            isExporting ||
+            (includedChronology.length === 0 && includedEvidences.length === 0)
           }
         >
           <ExportIcon className="h-4 w-4" strokeWidth={ICON_STROKE_WIDTH} />
-          Ekspor / Simpan PDF
+          {isExporting ? "Menyusun PDF..." : "Ekspor / Simpan PDF"}
         </Button>
       </div>
 
