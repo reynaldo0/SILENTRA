@@ -1,10 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
+import { useVaultData } from "@/hooks/useVaultData";
 import { AppIcons, ICON_STROKE_WIDTH } from "@/lib/icon-map";
-import { MOCK_SUPPORT_DIRECTORY } from "@/lib/mock-data";
-import type { SupportServiceType } from "@/types/vault";
+import type { SupportOrganization, SupportServiceType } from "@/types/vault";
 
 const SERVICE_TYPES: ReadonlyArray<"Semua" | SupportServiceType> = [
   "Semua",
@@ -23,38 +26,81 @@ const REPORT_CHECKLIST = [
 ];
 
 export default function VaultSupportPage() {
+  const router = useRouter();
+  const { supportOrgs, evidences, createHandoff } = useVaultData();
+
   const [selectedProvince, setSelectedProvince] = useState("Semua");
   const [selectedService, setSelectedService] = useState<
     "Semua" | SupportServiceType
   >("Semua");
   const [checkedSteps, setCheckedSteps] = useState<number[]>([]);
 
+  // State modal pengajuan pendampingan aman (Consent-Based Handoff)
+  const [targetOrg, setTargetOrg] = useState<SupportOrganization | null>(null);
+  const [selectedEvidenceIds, setSelectedEvidenceIds] = useState<string[]>([]);
+  const [includeChronology, setIncludeChronology] = useState(true);
+  const [survivorNote, setSurvivorNote] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const VerifiedIcon = AppIcons.verified;
   const PhoneIcon = AppIcons.phone;
   const LocationIcon = AppIcons.location;
   const ClockIcon = AppIcons.cookTime;
+  const HandshakeIcon = AppIcons.handshake;
 
   const provinces = useMemo(() => {
-    const unique = Array.from(
-      new Set(MOCK_SUPPORT_DIRECTORY.map((org) => org.province)),
-    );
+    const unique = Array.from(new Set(supportOrgs.map((org) => org.province)));
     return ["Semua", ...unique];
-  }, []);
+  }, [supportOrgs]);
 
   const filteredOrgs = useMemo(() => {
-    return MOCK_SUPPORT_DIRECTORY.filter((org) => {
+    return supportOrgs.filter((org) => {
       const matchesProvince =
         selectedProvince === "Semua" || org.province === selectedProvince;
       const matchesService =
         selectedService === "Semua" || org.serviceType === selectedService;
       return matchesProvince && matchesService;
     });
-  }, [selectedProvince, selectedService]);
+  }, [supportOrgs, selectedProvince, selectedService]);
 
   const toggleChecklist = (index: number) => {
     setCheckedSteps((prev) =>
       prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index],
     );
+  };
+
+  const openHandoffModal = (org: SupportOrganization) => {
+    setTargetOrg(org);
+    setSelectedEvidenceIds(evidences.map((ev) => ev.id));
+    setIncludeChronology(true);
+    setSurvivorNote("");
+  };
+
+  const toggleEvidenceSelection = (id: string) => {
+    setSelectedEvidenceIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
+  const handleSubmitHandoff = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!targetOrg) return;
+
+    setIsSubmitting(true);
+    try {
+      await createHandoff({
+        partnerOrgId: targetOrg.id,
+        sharedEvidenceIds: selectedEvidenceIds,
+        includeChronology,
+        survivorNote:
+          survivorNote.trim() ||
+          "Mohon bantuan pendampingan dan konsultasi awal terkait bukti yang dibagikan.",
+      });
+      setTargetOrg(null);
+      router.push("/vault/handoff");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -67,8 +113,9 @@ export default function VaultSupportPage() {
           Direktori Layanan Bantuan Terverifikasi
         </h1>
         <p className="mt-1 text-sm text-[var(--vault-muted)]">
-          Temukan lembaga bantuan hukum, layanan psikologis, dan kanal aduan
-          KBGO resmi di Indonesia.
+          Temukan lembaga resmi di Indonesia dan ajukan pendampingan berbasis
+          persetujuan (<em>consent-based</em>). Anda menentukan bukti mana yang
+          dibagikan dan dapat mencabut akses kapan saja.
         </p>
       </div>
 
@@ -148,14 +195,28 @@ export default function VaultSupportPage() {
                   </h2>
                 </div>
 
-                <a
-                  href={org.contactUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[40px] items-center rounded-[var(--radius-sm)] border border-[var(--vault-border)] bg-[var(--vault-bg)] px-3.5 text-xs font-semibold text-[var(--vault-primary)] hover:border-[var(--vault-primary)]"
-                >
-                  Kunjungi Situs Resmi
-                </a>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={org.contactUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[40px] items-center rounded-[var(--radius-sm)] border border-[var(--vault-border)] bg-[var(--vault-bg)] px-3.5 text-xs font-medium text-[var(--vault-ink)] hover:border-[var(--vault-primary)]"
+                  >
+                    Situs Resmi
+                  </a>
+                  <Button
+                    variant="vault-primary"
+                    size="sm"
+                    onClick={() => openHandoffModal(org)}
+                    className="min-h-[40px]"
+                  >
+                    <HandshakeIcon
+                      className="h-3.5 w-3.5"
+                      strokeWidth={ICON_STROKE_WIDTH}
+                    />
+                    Ajukan Pendampingan Aman
+                  </Button>
+                </div>
               </div>
 
               <p className="mt-2 text-sm leading-relaxed text-[var(--vault-muted)]">
@@ -189,9 +250,7 @@ export default function VaultSupportPage() {
           ))
         ) : (
           <div className="rounded-[var(--radius-md)] border border-[var(--vault-border)] bg-[var(--vault-surface)] p-8 text-center text-sm text-[var(--vault-muted)]">
-            Belum ada layanan untuk kombinasi filter ini. Pilih wilayah
-            &ldquo;Nasional&rdquo; atau &ldquo;Semua&rdquo; untuk melihat kanal
-            darurat 24 jam.
+            Belum ada layanan untuk kombinasi filter ini.
           </div>
         )}
       </section>
@@ -233,6 +292,96 @@ export default function VaultSupportPage() {
           })}
         </ul>
       </section>
+
+      {/* Modal Consent-Based Handoff */}
+      <Modal
+        isOpen={targetOrg !== null}
+        onClose={() => setTargetOrg(null)}
+        title={`Ajukan Pendampingan ke ${targetOrg?.organizationName ?? ""}`}
+        description="Hanya bukti yang Anda centang di bawah ini yang dapat diakses oleh staf lembaga ini. Anda bisa mencabut akses kapan saja."
+      >
+        <form onSubmit={handleSubmitHandoff} className="space-y-4">
+          <div>
+            <p className="text-xs font-semibold text-[var(--vault-ink)]">
+              Pilih Bukti yang Diizinkan ({selectedEvidenceIds.length}/
+              {evidences.length})
+            </p>
+            <div className="mt-2 max-h-40 space-y-1.5 overflow-y-auto pr-1">
+              {evidences.length > 0 ? (
+                evidences.map((ev) => (
+                  <label
+                    key={ev.id}
+                    className="flex cursor-pointer items-start gap-2 rounded-[var(--radius-sm)] border border-[var(--vault-border)] p-2 text-xs hover:bg-[var(--vault-bg)]"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedEvidenceIds.includes(ev.id)}
+                      onChange={() => toggleEvidenceSelection(ev.id)}
+                      className="mt-0.5 h-4 w-4 accent-[var(--vault-primary)]"
+                    />
+                    <span className="min-w-0">
+                      <strong className="block truncate text-[var(--vault-ink)]">
+                        {ev.evidenceCode} — {ev.originalFilename}
+                      </strong>
+                      <span className="text-[var(--vault-muted)]">
+                        Kategori: {ev.category}
+                      </span>
+                    </span>
+                  </label>
+                ))
+              ) : (
+                <p className="text-xs text-[var(--vault-muted)]">
+                  Belum ada bukti tersimpan. Anda tetap bisa mengajukan
+                  konsultasi awal.
+                </p>
+              )}
+            </div>
+          </div>
+
+          <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--vault-ink)]">
+            <input
+              type="checkbox"
+              checked={includeChronology}
+              onChange={(event) => setIncludeChronology(event.target.checked)}
+              className="h-4 w-4 accent-[var(--vault-primary)]"
+            />
+            Sertakan ringkasan kronologi kejadian
+          </label>
+
+          <div>
+            <label
+              htmlFor="handoff-note"
+              className="block text-xs font-medium text-[var(--vault-ink)]"
+            >
+              Catatan untuk Pendamping (Opsional)
+            </label>
+            <textarea
+              id="handoff-note"
+              rows={3}
+              value={survivorNote}
+              onChange={(event) => setSurvivorNote(event.target.value)}
+              placeholder="Misal: Saya membutuhkan konsultasi hukum awal secara daring terlebih dahulu..."
+              className="mt-1.5 w-full rounded-[var(--radius-sm)] border border-[var(--vault-border)] bg-[var(--vault-surface)] p-2.5 text-xs text-[var(--vault-ink)]"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-1">
+            <Button
+              variant="vault-outline"
+              onClick={() => setTargetOrg(null)}
+            >
+              Batal
+            </Button>
+            <Button
+              type="submit"
+              variant="vault-primary"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Mengirim..." : "Kirim Pengajuan Aman"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

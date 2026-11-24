@@ -64,7 +64,7 @@ export default function VaultChronologyPage() {
     }
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError(null);
 
@@ -73,7 +73,7 @@ export default function VaultChronologyPage() {
       return;
     }
 
-    addChronologyEntry({
+    await addChronologyEntry({
       incidentDate: new Date(incidentDate).toISOString(),
       locationText: locationText.trim(),
       perpetratorLabel: perpetratorLabel.trim() || undefined,

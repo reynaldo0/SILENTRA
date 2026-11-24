@@ -21,6 +21,7 @@ const EVIDENCE_CATEGORIES: ReadonlyArray<EvidenceCategory> = [
 
 interface EvidenceDropzoneProps {
   onEvidenceSealed: (payload: {
+    file: File;
     originalFilename: string;
     mimeType: string;
     fileSizeBytes: number;
@@ -28,7 +29,7 @@ interface EvidenceDropzoneProps {
     category: EvidenceCategory;
     description: string;
     previewUrl?: string;
-  }) => void;
+  }) => Promise<void> | void;
 }
 
 export function EvidenceDropzone({ onEvidenceSealed }: EvidenceDropzoneProps) {
@@ -89,7 +90,8 @@ export function EvidenceDropzone({ onEvidenceSealed }: EvidenceDropzoneProps) {
         ? URL.createObjectURL(selectedFile)
         : undefined;
 
-      onEvidenceSealed({
+      await onEvidenceSealed({
+        file: selectedFile,
         originalFilename: selectedFile.name,
         mimeType: selectedFile.type || "application/octet-stream",
         fileSizeBytes: selectedFile.size,

@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { href: "/vault/chronology", label: "Kronologi", iconKey: "calendar" },
   { href: "/vault/dossier", label: "Ekspor PDF", iconKey: "exportPdf" },
   { href: "/vault/support", label: "Bantuan Hukum", iconKey: "legal" },
+  { href: "/vault/handoff", label: "Pendampingan", iconKey: "handshake" },
   { href: "/verify", label: "Verifikasi", iconKey: "verified" },
 ] as const;
 

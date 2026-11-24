@@ -44,8 +44,8 @@ export default function VaultEvidencePage() {
       </div>
 
       <EvidenceDropzone
-        onEvidenceSealed={(payload) => {
-          const created = addEvidence(payload);
+        onEvidenceSealed={async (payload) => {
+          const created = await addEvidence(payload);
           setStatusNotice(
             `Bukti ${created.evidenceCode} berhasil disegel dengan SHA-256.`,
           );
@@ -100,9 +100,9 @@ export default function VaultEvidencePage() {
               <EvidenceCard
                 key={item.id}
                 evidence={item}
-                onDelete={(id) => {
-                  deleteEvidence(id);
-                  setStatusNotice("Bukti telah dihapus secara permanen dari sesi ini.");
+                onDelete={async (id) => {
+                  await deleteEvidence(id);
+                  setStatusNotice("Bukti telah dihapus secara permanen dari brankas.");
                 }}
               />
             ))}

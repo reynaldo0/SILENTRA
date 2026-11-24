@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { QuickExitButton } from "@/components/vault/QuickExitButton";
 import { useVaultData } from "@/hooks/useVaultData";
+import { apiRequest } from "@/lib/api-client";
 import { computeFileSha256, formatUtcTimestamp } from "@/lib/crypto-client";
 import { AppIcons, ICON_STROKE_WIDTH } from "@/lib/icon-map";
 import type { EvidenceItem } from "@/types/vault";
@@ -49,6 +50,44 @@ export default function PublicVerifyPage() {
       if (!targetHash) {
         setIsChecking(false);
         return;
+      }
+
+      try {
+        const formData = new FormData();
+        if (selectedFile) {
+          formData.append("file", selectedFile);
+        } else {
+          formData.append("sha256_hash", targetHash);
+        }
+        const apiRes = await apiRequest<{
+          verified: boolean;
+          computed_sha256: string;
+          evidence_code: string | null;
+          original_filename: string | null;
+          sealed_at_utc: string | null;
+        }>("/verify", { method: "POST", body: formData });
+
+        if (apiRes.verified) {
+          setResult({
+            status: "verified",
+            computedHash: apiRes.computed_sha256,
+            checkedFilename,
+            matchedEvidence: {
+              id: "remote",
+              evidenceCode: apiRes.evidence_code ?? "EVD-VERIFIED",
+              originalFilename: apiRes.original_filename ?? checkedFilename ?? "File",
+              mimeType: "application/octet-stream",
+              fileSizeBytes: 0,
+              sha256Hash: apiRes.computed_sha256,
+              category: "KBGO",
+              description: "",
+              sealedAtUtc: apiRes.sealed_at_utc ?? new Date().toISOString(),
+            },
+          });
+          return;
+        }
+      } catch {
+        // Fallback ke verifikasi in-memory bila backend tidak aktif
       }
 
       const matched = findEvidenceByHash(targetHash);
