@@ -3,16 +3,16 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from slowapi.util import get_remote_address
 from sqlalchemy import select
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.database import AsyncSessionLocal, Base, engine
+from app.core.rate_limit import limiter
 from app.core.security import hash_pin
-from app.models.vault import SupportDirectory, VaultUser
+from app.models.vault import AccessCode, SupportDirectory, VaultUser
 
 DEFAULT_SUPPORT_ORGS = [
     {
@@ -67,20 +67,84 @@ DEFAULT_SUPPORT_ORGS = [
     },
 ]
 
+DEFAULT_ACCESS_CODES = [
+    ("SAPA129", "SAPA 129 (KemenPPPA)"),
+    ("LBHAPIK", "LBH APIK Jakarta"),
+    ("SAFENET", "SAFEnet (Aduan KBGO)"),
+    ("UPTDPPA", "UPTD PPA Jawa Tengah"),
+    ("SEVENTX2026", "Evaluasi SEVENT X"),
+]
+
 
 async def _seed_initial_data() -> None:
     async with AsyncSessionLocal() as session:
-        existing_org = await session.execute(select(SupportDirectory).limit(1))
-        if existing_org.scalar_one_or_none() is None:
+        existing_orgs_res = await session.execute(select(SupportDirectory))
+        existing_orgs = list(existing_orgs_res.scalars().all())
+        if not existing_orgs:
             for item in DEFAULT_SUPPORT_ORGS:
-                session.add(SupportDirectory(**item, is_verified=True))
+                org = SupportDirectory(**item, is_verified=True)
+                session.add(org)
+                existing_orgs.append(org)
+            await session.flush()
 
-        existing_demo = await session.execute(
-            select(VaultUser).where(VaultUser.alias == "Pengguna Anonim")
+        org_by_name = {org.organization_name: org for org in existing_orgs}
+        lbh_apik = org_by_name.get("LBH APIK Jakarta")
+
+        for code_str, issuer in DEFAULT_ACCESS_CODES:
+            exists_code = await session.execute(
+                select(AccessCode).where(AccessCode.code == code_str)
+            )
+            if exists_code.scalar_one_or_none() is None:
+                linked_org = org_by_name.get(issuer)
+                session.add(
+                    AccessCode(
+                        code=code_str,
+                        partner_org_id=linked_org.id if linked_org else None,
+                        issued_by=issuer,
+                        is_active=True,
+                    )
+                )
+
+        # 1. Akun Demo Penyintas (SURVIVOR)
+        surv_res = await session.execute(
+            select(VaultUser).where(VaultUser.alias == "melati-aman")
         )
-        if existing_demo.scalar_one_or_none() is None:
+        if surv_res.scalar_one_or_none() is None:
             session.add(
-                VaultUser(alias="Pengguna Anonim", pin_hash=hash_pin("882910"))
+                VaultUser(
+                    alias="melati-aman",
+                    role="SURVIVOR",
+                    pin_hash=hash_pin("882910"),
+                )
+            )
+
+        # 2. Akun Demo Staf Mitra (CASE_WORKER — LBH APIK Jakarta)
+        mitra_res = await session.execute(
+            select(VaultUser).where(VaultUser.email == "advokat@lbhapik.org")
+        )
+        if mitra_res.scalar_one_or_none() is None:
+            session.add(
+                VaultUser(
+                    alias="Advokat LBH APIK",
+                    email="advokat@lbhapik.org",
+                    role="CASE_WORKER",
+                    partner_org_id=lbh_apik.id if lbh_apik else None,
+                    pin_hash=hash_pin("MitraAman2026!"),
+                )
+            )
+
+        # 3. Akun Demo Admin Zero-Knowledge (SYSTEM_ADMIN)
+        admin_res = await session.execute(
+            select(VaultUser).where(VaultUser.email == "admin@samarsafe.id")
+        )
+        if admin_res.scalar_one_or_none() is None:
+            session.add(
+                VaultUser(
+                    alias="Admin SamarSafe",
+                    email="admin@samarsafe.id",
+                    role="SYSTEM_ADMIN",
+                    pin_hash=hash_pin("AdminAman2026!"),
+                )
             )
 
         await session.commit()
@@ -95,12 +159,11 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
 
 
 settings = get_settings()
-limiter = Limiter(key_func=get_remote_address)
 
 app = FastAPI(
     title=settings.app_name,
-    version="1.0.0",
-    description="Zero-Trace Encrypted Evidence Vault & Legal Support Router API (SEVENT X)",
+    version="2.0.0",
+    description="Zero-Trace Encrypted Evidence Vault & Consent-Based Legal Support Router API (SEVENT X)",
     lifespan=lifespan,
 )
 
@@ -111,7 +174,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
     allow_credentials=False,
-    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
 )
 
