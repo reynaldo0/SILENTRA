@@ -30,6 +30,13 @@ import {
   BookOpen,
   ChefHat,
   Sparkles,
+  Handshake,
+  MessageSquare,
+  Ban,
+  KeyRound,
+  BarChart3,
+  Building2,
+  Send,
 } from "lucide-react";
 
 export const ICON_STROKE_WIDTH = 1.75;
@@ -54,6 +61,7 @@ export const AppIcons = {
   verified: BadgeCheck,
   tampered: ShieldAlert,
   warning: AlertTriangle,
+  key: KeyRound,
 
   // Evidence & Chronology
   upload: UploadCloud,
@@ -68,9 +76,15 @@ export const AppIcons = {
   add: Plus,
   chevronRight: ChevronRight,
 
-  // Support Router & Accessibility
+  // Support Router, Handoff & Mitra/Admin
   location: MapPin,
   phone: PhoneCall,
   legal: Scale,
   textScale: Type,
+  handshake: Handshake,
+  message: MessageSquare,
+  revoke: Ban,
+  analytics: BarChart3,
+  organization: Building2,
+  send: Send,
 } as const;

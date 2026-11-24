@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { Modal } from "@/components/ui/Modal";
 import { AppIcons, ICON_STROKE_WIDTH } from "@/lib/icon-map";
 
 interface StealthFooterProps {
@@ -12,6 +13,7 @@ const TRIPLE_CLICK_WINDOW_MS = 1200;
 export function StealthFooter({ onSecretTrigger }: StealthFooterProps) {
   const BrandIcon = AppIcons.stealthBrand;
   const clickTimestampsRef = useRef<number[]>([]);
+  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
 
   const handleIconClick = () => {
     if (!onSecretTrigger) return;
@@ -52,11 +54,45 @@ export function StealthFooter({ onSecretTrigger }: StealthFooterProps) {
             </div>
           </div>
 
-          <p className="text-xs text-[var(--stealth-muted)]">
-            &copy; {new Date().getFullYear()} DapurHarian. Seluruh resep disusun untuk dapur sehari-hari.
-          </p>
+          <div className="flex flex-wrap items-center gap-5 text-xs text-[var(--stealth-muted)]">
+            <button
+              type="button"
+              onClick={() => setIsPrivacyOpen(true)}
+              className="hover:text-[var(--stealth-accent)] transition-colors cursor-pointer"
+            >
+              Tentang &amp; Privasi
+            </button>
+            <span>
+              &copy; {new Date().getFullYear()} DapurHarian. Seluruh resep disusun untuk dapur sehari-hari.
+            </span>
+          </div>
         </div>
       </div>
+
+      {/* 100% Netral: Hanya membahas portal resep DapurHarian agar kamuflase tetap utuh */}
+      <Modal
+        isOpen={isPrivacyOpen}
+        onClose={() => setIsPrivacyOpen(false)}
+        title="Tentang & Privasi DapurHarian"
+        description="Informasi penggunaan portal resep masakan rumahan DapurHarian."
+      >
+        <div className="space-y-3 text-sm leading-relaxed text-[var(--stealth-muted)]">
+          <p>
+            <strong className="text-[var(--stealth-ink)]">DapurHarian</strong>{" "}
+            adalah katalog resep masakan rumahan Nusantara yang disusun dengan
+            takaran sederhana agar mudah diikuti siapa saja setiap hari.
+          </p>
+          <p>
+            Kami menghargai kenyamanan membaca Anda: situs ini tidak mewajibkan
+            pendaftaran akun, tidak memasang iklan pop-up yang mengganggu, dan
+            tidak menyimpan pelacak riwayat pencarian resep Anda.
+          </p>
+          <p>
+            Seluruh resep dapat disimpan atau dicetak untuk keperluan memasak
+            pribadi di rumah.
+          </p>
+        </div>
+      </Modal>
     </footer>
   );
 }
