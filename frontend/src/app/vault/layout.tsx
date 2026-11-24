@@ -12,9 +12,10 @@ const NAV_ITEMS = [
   { href: "/vault", label: "Ringkasan", iconKey: "vaultBrand" },
   { href: "/vault/evidence", label: "Brankas Bukti", iconKey: "encrypted" },
   { href: "/vault/chronology", label: "Kronologi", iconKey: "calendar" },
+  { href: "/vault/report", label: "Pusat Pelaporan", iconKey: "reportCenter" },
+  { href: "/vault/cases", label: "Tiket & Tindak Lanjut", iconKey: "caseTicket" },
   { href: "/vault/dossier", label: "Ekspor PDF", iconKey: "exportPdf" },
   { href: "/vault/support", label: "Bantuan Hukum", iconKey: "legal" },
-  { href: "/vault/handoff", label: "Pendampingan", iconKey: "handshake" },
   { href: "/verify", label: "Verifikasi", iconKey: "verified" },
 ] as const;
 
@@ -46,7 +47,7 @@ export default function VaultLayout({ children }: { children: ReactNode }) {
 
   const handleLockToStealth = () => {
     wipeSession();
-    router.replace("/");
+    router.replace("/saku");
   };
 
   return (
@@ -195,7 +196,7 @@ export default function VaultLayout({ children }: { children: ReactNode }) {
                 className="mt-3 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--vault-border)] bg-[var(--vault-surface)] px-3 text-xs font-medium text-[var(--vault-muted)] hover:bg-[var(--vault-bg)] hover:text-[var(--vault-ink)] cursor-pointer"
               >
                 <BackIcon className="h-3.5 w-3.5" strokeWidth={ICON_STROKE_WIDTH} />
-                Kunci ke DapurHarian
+                Kunci ke Mode Kamuflase
               </button>
             </div>
           </div>
