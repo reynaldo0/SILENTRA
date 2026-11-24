@@ -2,17 +2,18 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.deps import get_current_user
+from app.api.v1.deps import require_role
 from app.core.database import get_db
 from app.models.vault import ChronologyEntry, VaultUser
 from app.schemas.vault import ChronologyCreateRequest, ChronologyResponse
 
 router = APIRouter(prefix="/chronology", tags=["Chronology"])
+require_survivor = require_role("SURVIVOR")
 
 
 @router.get("", response_model=list[ChronologyResponse])
 async def list_chronology(
-    current_user: VaultUser = Depends(get_current_user),
+    current_user: VaultUser = Depends(require_survivor),
     db: AsyncSession = Depends(get_db),
 ) -> list[ChronologyResponse]:
     result = await db.execute(
@@ -30,7 +31,7 @@ async def list_chronology(
 )
 async def create_chronology_entry(
     payload: ChronologyCreateRequest,
-    current_user: VaultUser = Depends(get_current_user),
+    current_user: VaultUser = Depends(require_survivor),
     db: AsyncSession = Depends(get_db),
 ) -> ChronologyResponse:
     entry = ChronologyEntry(
@@ -54,7 +55,7 @@ async def create_chronology_entry(
 @router.delete("/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_chronology_entry(
     entry_id: str,
-    current_user: VaultUser = Depends(get_current_user),
+    current_user: VaultUser = Depends(require_survivor),
     db: AsyncSession = Depends(get_db),
 ) -> Response:
     result = await db.execute(

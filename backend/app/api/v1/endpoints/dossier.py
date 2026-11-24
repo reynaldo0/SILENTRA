@@ -4,19 +4,20 @@ from fastapi import APIRouter, Depends, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.deps import get_current_user
+from app.api.v1.deps import require_role
 from app.core.database import get_db
 from app.models.vault import ChronologyEntry, Evidence, VaultUser
 from app.schemas.vault import DossierExportRequest
 from app.services.pdf_service import build_legal_dossier_pdf
 
 router = APIRouter(prefix="/dossier", tags=["Legal Dossier"])
+require_survivor = require_role("SURVIVOR")
 
 
 @router.post("/export")
 async def export_dossier_pdf(
     payload: DossierExportRequest,
-    current_user: VaultUser = Depends(get_current_user),
+    current_user: VaultUser = Depends(require_survivor),
     db: AsyncSession = Depends(get_db),
 ) -> Response:
     chron_query = select(ChronologyEntry).where(

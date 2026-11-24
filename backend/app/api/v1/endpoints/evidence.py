@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, Upl
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.deps import get_current_user
+from app.api.v1.deps import require_role
 from app.core.database import get_db
 from app.models.vault import Evidence, VaultUser
 from app.schemas.vault import EvidenceResponse
@@ -13,6 +13,7 @@ from app.services.crypto_service import CryptoService, get_crypto_service
 from app.services.storage_service import StorageService, get_storage_service
 
 router = APIRouter(prefix="/evidence", tags=["Evidence Vault"])
+require_survivor = require_role("SURVIVOR")
 
 MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024  # 10 MB
 ALLOWED_MIME_TYPES = {
@@ -44,7 +45,7 @@ async def upload_evidence(
     file: UploadFile = File(...),
     category: str = Form("KBGO"),
     description: str = Form(""),
-    current_user: VaultUser = Depends(get_current_user),
+    current_user: VaultUser = Depends(require_survivor),
     db: AsyncSession = Depends(get_db),
     crypto: CryptoService = Depends(get_crypto_service),
     storage: StorageService = Depends(get_storage_service),
@@ -101,7 +102,7 @@ async def upload_evidence(
 
 @router.get("", response_model=list[EvidenceResponse])
 async def list_evidences(
-    current_user: VaultUser = Depends(get_current_user),
+    current_user: VaultUser = Depends(require_survivor),
     db: AsyncSession = Depends(get_db),
 ) -> list[EvidenceResponse]:
     result = await db.execute(
@@ -115,7 +116,7 @@ async def list_evidences(
 @router.get("/{evidence_id}/preview")
 async def preview_evidence(
     evidence_id: str,
-    current_user: VaultUser = Depends(get_current_user),
+    current_user: VaultUser = Depends(require_survivor),
     db: AsyncSession = Depends(get_db),
     crypto: CryptoService = Depends(get_crypto_service),
     storage: StorageService = Depends(get_storage_service),
@@ -156,7 +157,7 @@ async def preview_evidence(
 @router.delete("/{evidence_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_evidence(
     evidence_id: str,
-    current_user: VaultUser = Depends(get_current_user),
+    current_user: VaultUser = Depends(require_survivor),
     db: AsyncSession = Depends(get_db),
     storage: StorageService = Depends(get_storage_service),
 ) -> Response:
