@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import {
+  JetBrains_Mono,
+  Newsreader,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
+import type { ReactNode } from "react";
+import { QuickExitListener } from "@/components/stealth/QuickExitListener";
+import { VaultAuthProvider } from "@/hooks/useVaultAuth";
+import "./globals.css";
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plus-jakarta",
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--font-newsreader",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "DapurHarian — Resep Masakan Rumahan Sederhana untuk Setiap Hari",
+    template: "%s | DapurHarian",
+  },
+  description:
+    "Kumpulan resep masakan rumahan Indonesia yang praktis, lezat, dan mudah diikuti untuk hidangan keluarga sehari-hari.",
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html
+      lang="id"
+      className={`${plusJakartaSans.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="min-h-screen antialiased">
+        <VaultAuthProvider>
+          <QuickExitListener />
+          {children}
+        </VaultAuthProvider>
+      </body>
+    </html>
+  );
+}
