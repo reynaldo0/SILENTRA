@@ -1,0 +1,76 @@
+import {
+  UtensilsCrossed,
+  Search,
+  Clock,
+  ShieldCheck,
+  LogOut,
+  Lock,
+  Fingerprint,
+  UploadCloud,
+  FileText,
+  FileDown,
+  BadgeCheck,
+  ShieldAlert,
+  CalendarDays,
+  MapPin,
+  PhoneCall,
+  Scale,
+  Eye,
+  EyeOff,
+  Trash2,
+  Copy,
+  Check,
+  Type,
+  Plus,
+  ChevronRight,
+  AlertTriangle,
+  ArrowLeft,
+  Users,
+  X,
+  BookOpen,
+  ChefHat,
+  Sparkles,
+} from "lucide-react";
+
+export const ICON_STROKE_WIDTH = 1.75;
+
+export const AppIcons = {
+  // Stealth Mode (DapurHarian)
+  stealthBrand: UtensilsCrossed,
+  search: Search,
+  cookTime: Clock,
+  servings: Users,
+  back: ArrowLeft,
+  close: X,
+  recipeBook: BookOpen,
+  chef: ChefHat,
+  tip: Sparkles,
+
+  // Vault Core & Security
+  vaultBrand: ShieldCheck,
+  quickExit: LogOut,
+  encrypted: Lock,
+  hashFingerprint: Fingerprint,
+  verified: BadgeCheck,
+  tampered: ShieldAlert,
+  warning: AlertTriangle,
+
+  // Evidence & Chronology
+  upload: UploadCloud,
+  document: FileText,
+  exportPdf: FileDown,
+  calendar: CalendarDays,
+  reveal: Eye,
+  hide: EyeOff,
+  delete: Trash2,
+  copy: Copy,
+  copied: Check,
+  add: Plus,
+  chevronRight: ChevronRight,
+
+  // Support Router & Accessibility
+  location: MapPin,
+  phone: PhoneCall,
+  legal: Scale,
+  textScale: Type,
+} as const;
