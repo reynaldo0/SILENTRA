@@ -1,69 +1,66 @@
 # SamarSafe — Zero-Trace Encrypted Evidence Vault & Legal Support Router
 
-**SamarSafe** adalah brankas bukti digital terenkripsi (*Zero-Trace Encrypted Evidence Vault*) dan navigator bantuan hukum berbasis web untuk penyintas Kekerasan Berbasis Gender (KBG) dan Kekerasan Berbasis Gender Online (KBGO) di Indonesia — dibangun untuk **SEVENT X (SDG 5: Gender Equality)** dengan arsitektur **Next.js App Router + FastAPI Python**.
+**SamarSafe** adalah brankas bukti digital terenkripsi (*Zero-Trace Encrypted Evidence Vault*) dan sistem rujukan pendampingan hukum berbasis persetujuan (*Consent-Based Case Handoff*) untuk penyintas Kekerasan Berbasis Gender (KBG) dan Kekerasan Berbasis Gender Online (KBGO) di Indonesia — dibangun untuk **SEVENT X (SDG 5: Gender Equality)** dengan arsitektur **Next.js App Router + FastAPI Python + MySQL/SQLAlchemy**.
 
 ---
 
-## Fitur Utama
+## Arsitektur 4 Role & Keamanan Berlapis
 
-1. **Stealth Mode ("DapurHarian" — `/` & `/resep/[slug]`)**
-   - Portal resep masakan rumahan Nusantara fungsional lengkap dengan pencarian, filter kategori, detail resep, serta metadata HTML dan favicon netral.
-   - **Secret Trigger:** Ketik PIN 6 digit demo (`882910`) atau `samarsafe` pada kolom pencarian resep, atau klik 3x ikon DapurHarian di footer untuk membuka modal autentikasi tersembunyi.
-2. **Quick Exit & Zero-Trace Security**
-   - Tombol melayang **Keluar Cepat** di topbar Vault dan pintasan keyboard global `ESC` **2x dalam 600ms**.
-   - Menghapus seluruh sesi/token in-memory + `sessionStorage.clear()` lalu menjalankan `window.location.replace("https://www.google.com")` agar tombol *Back* tidak kembali ke brankas.
-   - Nol `localStorage` dan nol *persistent cookie* untuk data Vault, dilengkapi **Auto-Lock 10 menit**.
-3. **Encrypted Evidence Vault (`/vault/evidence`)**
-   - Enkripsi *at-rest* **AES-256 (Fernet)** dengan nama objek acak `UUIDv4.enc` (zero plaintext on disk).
-   - Sidik jari integritas **SHA-256** + **UTC Timestamp** otomatis.
-   - **Trauma-Informed UX:** Pratinjau gambar buram default (`blur(16px)`) dengan tombol *"Tampilkan"* / *"Sembunyikan"*.
-4. **Smart Chronology Builder (`/vault/chronology`)**
-   - Formulir pencatatan kejadian 3 tahap dengan bahasa non-menghakimi dan lini masa kronologis interaktif.
-5. **Legal-Ready PDF Dossier (`/vault/dossier`)**
-   - Ekspor berkas siap lapor (**ReportLab PDF** di backend FastAPI + fallback print-ready) berisi ringkasan kasus (mendukung Mode Anonim), tabel kronologi, inventaris SHA-256, dan *disclaimer* hukum.
-6. **Legal & Support Router (`/vault/support`) & Public Integrity Verifier (`/verify`)**
-   - Direktori lembaga bantuan hukum & psikologis terverifikasi (SAPA 129, Komnas Perempuan, SAFEnet, LBH APIK, UPTD PPA) dengan filter provinsi & jenis layanan + checklist persiapan melapor.
-   - Halaman publik `/verify` tanpa login bagi pendamping/LBH untuk mencocokkan sidik jari SHA-256 file asli (**TERVERIFIKASI** vs **TIDAK COCOK**).
+| Role | Pintu Masuk | Hak Akses & Prinsip Keamanan |
+| :--- | :--- | :--- |
+| **`SURVIVOR`** | `/` (DapurHarian) → Secret Trigger → `/vault` | Pemilik penuh brankas bukti AES-256, kronologi, ekspor PDF, dan kontrol *Consent-Based Handoff* (pilih bukti spesifik & cabut akses lembaga kapan saja). |
+| **`CASE_WORKER`** | `/mitra/login` → `/mitra/dashboard` | Staf lembaga terverifikasi (LBH/UPTD PPA/SAFEnet). Hanya dapat melihat kasus milik organisasinya yang berstatus aktif (bukan `REVOKED_BY_USER`) dan **hanya** bukti pada `shared_evidence_ids`. |
+| **`SYSTEM_ADMIN`** | `/mitra/login` → `/mitra/dashboard` | **Zero-Knowledge Admin:** Dilarang secara teknis (RBAC `403`) mengakses tabel `evidences` maupun `chronology_entries`. Hanya mengelola verifikasi mitra, penerbitan `access_codes`, dan statistik agregat anonim. |
+| **`PUBLIC_VERIFIER`** | `/verify` (Publik tanpa login) | Pendamping/LBH/penyidik mencocokkan sidik jari **SHA-256** file asli terhadap catatan server (**TERVERIFIKASI** vs **TIDAK COCOK**). |
 
 ---
 
-## Struktur Monorepo
+## Kredensial Demo Evaluasi (Auto-Seed di Database)
 
-```text
-samarsafe/
-├── frontend/          # Next.js 15 App Router, React 19, TypeScript strict, Tailwind CSS v4
-└── backend/           # FastAPI Python, SQLAlchemy 2.0 Async, AES-256 Fernet, SHA-256, ReportLab PDF
-```
+> **Catatan Kamuflase:** Seluruh kredensial demo di bawah ini hanya didokumentasikan di `README.md` dan **tidak** ditampilkan di halaman publik *DapurHarian* agar kamuflase penyintas tetap 100% utuh.
+
+1. **Penyintas (`SURVIVOR`):**
+   - Buka `/` (*DapurHarian*) → ketik `882910` di kolom pencarian resep (atau klik **3x** ikon sendok-garpu di footer) untuk membuka Gerbang SamarSafe.
+   - **Masuk Brankas Demo:** Alias `melati-aman` | PIN `882910`
+   - **Aktivasi Brankas Baru (Anonim):** Gunakan Kode Rujukan Mitra `SEVENTX2026` (atau `SAPA129`, `LBHAPIK`, `SAFENET`, `UPTDPPA`) → menerima 1x *Recovery Key*.
+2. **Staf Lembaga Mitra (`CASE_WORKER` — LBH APIK Jakarta):**
+   - Buka `/mitra/login` → Email `advokat@lbhapik.org` | Password `MitraAman2026!`
+3. **Administrator Zero-Knowledge (`SYSTEM_ADMIN`):**
+   - Buka `/mitra/login` → Email `admin@samarsafe.id` | Password `AdminAman2026!`
 
 ---
 
 ## Menjalankan Secara Lokal
 
-### 1. Frontend (Next.js)
-```bash
+### 1. Database MySQL (Laragon) / Portable `DATABASE_URL`
+Konfigurasi database sepenuhnya dibaca dari `DATABASE_URL` di `backend/.env` (mendukung MySQL Laragon lokal maupun PostgreSQL/MySQL cloud saat deployment tanpa mengubah kode).
+```sql
+CREATE DATABASE IF NOT EXISTS samarsafe CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+### 2. Backend (FastAPI)
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\pip.exe install -r requirements.txt
+copy .env.example .env
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
+```
+Dokumentasi OpenAPI tersedia di `http://127.0.0.1:8000/docs`.
+
+### 3. Frontend (Next.js)
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
-Buka `http://localhost:3000`. Untuk masuk ke Vault demo, ketik `882910` pada kolom pencarian resep.
+Buka `http://localhost:3000`.
 
-### 2. Backend (FastAPI)
-```bash
-cd backend
-python -m venv .venv
-# Windows PowerShell:
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-copy .env.example .env
-uvicorn app.main:app --reload --port 8000
-```
-Dokumentasi OpenAPI interaktif tersedia di `http://localhost:8000/docs`.
+### 4. Verifikasi Kualitas Kode & Keamanan
+```powershell
+# Backend (Ruff + Pytest Crypto & RBAC Zero-Knowledge)
+cd backend && .\.venv\Scripts\ruff.exe check . && .\.venv\Scripts\pytest.exe -v
 
-### 3. Pengujian & Verifikasi Kualitas Kode
-```bash
-# Frontend
+# Frontend (TypeScript strict + ESLint + jsx-a11y)
 cd frontend && npx tsc --noEmit && npm run lint
-
-# Backend
-cd backend && ruff check . && pytest
 ```
