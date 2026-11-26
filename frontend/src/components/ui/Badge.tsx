@@ -16,27 +16,27 @@ interface BadgeProps {
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
   stealth:
-    "bg-[var(--stealth-tag-bg)] text-[var(--stealth-ink)] border border-[var(--stealth-border)]",
+    "bg-transparent text-[var(--stealth-ink)] border border-[var(--stealth-border)]",
   "vault-primary":
-    "bg-[var(--vault-primary-soft)] text-[var(--vault-primary)] border border-[#CCFBF1]",
+    "bg-transparent text-[var(--ink-blue)] border border-[var(--ink-blue)]/40",
   "vault-verified":
-    "bg-[var(--vault-verified-soft)] text-[var(--vault-verified)] border border-[#BBF7D0]",
+    "bg-transparent text-[var(--verified-ink)] border border-[var(--verified-ink)]/40",
   "vault-warning":
-    "bg-[var(--vault-warning-soft)] text-[var(--vault-warning)] border border-[#FDE68A]",
+    "bg-transparent text-[var(--warning-ink)] border border-[var(--warning-ink)]/40",
   "vault-danger":
-    "bg-[var(--vault-danger-soft)] text-[var(--vault-danger)] border border-[#FECACA]",
+    "bg-transparent text-[var(--danger-crimson)] border border-[var(--danger-crimson)]/40",
   neutral:
-    "bg-[var(--vault-bg)] text-[var(--vault-muted)] border border-[var(--vault-border)]",
+    "bg-transparent text-[var(--ink-secondary)] border border-[var(--hairline)]",
 };
 
 export function Badge({
-  tone = "stealth",
+  tone = "vault-primary",
   children,
   className = "",
 }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${TONE_CLASSES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-none px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.09em] ${TONE_CLASSES[tone]} ${className}`}
     >
       {children}
     </span>

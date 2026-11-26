@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/Button";
 import { useQuickExit } from "@/hooks/useQuickExit";
 import { AppIcons, ICON_STROKE_WIDTH } from "@/lib/icon-map";
 
@@ -13,18 +12,17 @@ export function QuickExitButton({ compact = false }: QuickExitButtonProps) {
   const ExitIcon = AppIcons.quickExit;
 
   return (
-    <Button
-      variant="vault-danger"
-      size="md"
+    <button
+      type="button"
       onClick={triggerQuickExit}
       aria-label="Keluar cepat ke Google dan hapus sesi (ESC 2 kali)"
-      className="min-h-[44px] min-w-[44px] shrink-0"
+      className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-2 rounded-none border border-[var(--danger-crimson)] bg-[var(--danger-crimson)] px-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-[#FAF6EE] transition-colors hover:bg-[var(--danger-crimson-dark)] cursor-pointer"
     >
-      <ExitIcon className="h-4 w-4 shrink-0" strokeWidth={ICON_STROKE_WIDTH} />
+      <ExitIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={ICON_STROKE_WIDTH} />
       <span className={compact ? "hidden sm:inline" : ""}>Keluar Cepat</span>
-      <kbd className="hidden rounded bg-white/15 px-1.5 py-0.5 font-mono text-[11px] font-medium md:inline">
-        ESC 2x
+      <kbd className="hidden border border-white/30 px-1 py-0.5 font-mono text-[10px] font-normal md:inline">
+        ESC 2X
       </kbd>
-    </Button>
+    </button>
   );
 }

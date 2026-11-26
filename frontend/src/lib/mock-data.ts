@@ -1,6 +1,9 @@
 import type {
+  AccessCodeItem,
+  CaseHandoff,
   ChronologyEntry,
   EvidenceItem,
+  MitraCaseDetail,
   Recipe,
   RecipeCategory,
   SupportOrganization,
@@ -324,7 +327,7 @@ export function getRecipeBySlug(slug: string): Recipe | undefined {
   return MOCK_RECIPES.find((recipe) => recipe.slug === slug);
 }
 
-// Data realistis awal untuk Vault Mode (Fase 1 Step 2)
+// Data realistis awal untuk Vault Mode (selaras dengan auto-seed backend)
 export const MOCK_EVIDENCES: EvidenceItem[] = [
   {
     id: "evd-1",
@@ -336,34 +339,47 @@ export const MOCK_EVIDENCES: EvidenceItem[] = [
       "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
     category: "KBGO",
     description:
-      "Tangkapan layar pesan ancaman penyebaran foto pribadi melalui aplikasi pesan singkat.",
+      "Tangkapan layar 6 pesan beruntun berisi ancaman penyebaran foto pribadi ke rekan kerja apabila permintaan bertemu ditolak.",
     sealedAtUtc: "2026-11-24T07:22:14Z",
   },
   {
     id: "evd-2",
     evidenceCode: "EVD-2026-0042",
-    originalFilename: "Rekaman_Telepon_Intimidasi.mp3",
+    originalFilename: "Rekaman_Telepon_Intimidasi_22Nov.mp3",
     mimeType: "audio/mpeg",
     fileSizeBytes: 2418900,
     sha256Hash:
       "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
     category: "Verbal",
     description:
-      "Rekaman panggilan suara berdurasi 2 menit berisi intimidasi dan larangan melapor.",
+      "Rekaman panggilan suara berdurasi 2 menit 14 detik berisi intimidasi verbal dan larangan menceritakan kejadian kepada keluarga.",
     sealedAtUtc: "2026-11-22T14:08:51Z",
   },
   {
     id: "evd-3",
     evidenceCode: "EVD-2026-0043",
-    originalFilename: "Catatan_Medis_Klinik_20Nov.pdf",
+    originalFilename: "Catatan_Medis_Klinik_Tebet_20Nov.pdf",
     mimeType: "application/pdf",
     fileSizeBytes: 1205440,
     sha256Hash:
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     category: "Fisik",
     description:
-      "Salinan rekam medis pemeriksaan awal memar pada lengan kanan di klinik terdekat.",
+      "Salinan catatan pemeriksaan medis awal memar pada lengan kanan atas di Klinik Pratama Tebet.",
     sealedAtUtc: "2026-11-20T11:45:03Z",
+  },
+  {
+    id: "evd-4",
+    evidenceCode: "EVD-2026-0044",
+    originalFilename: "Mutasi_Transfer_Paksaan_15Nov.pdf",
+    mimeType: "application/pdf",
+    fileSizeBytes: 412880,
+    sha256Hash:
+      "7d865e959b2466918c9863afca942d0fb89d7c9ac0c99bafc3749504ded97730",
+    category: "Finansial",
+    description:
+      "Bukti mutasi rekening sebesar Rp 3.500.000 yang ditransfer di bawah tekanan ancaman mempermalukan di tempat kerja.",
+    sealedAtUtc: "2026-11-15T09:12:40Z",
   },
 ];
 
@@ -374,9 +390,9 @@ export const MOCK_CHRONOLOGY: ChronologyEntry[] = [
     locationText: "Pesan Singkat (WhatsApp)",
     perpetratorLabel: "Inisial R (Mantan Pasangan)",
     category: "KBGO",
-    title: "Ancaman penyebaran konten pribadi jika tidak bertemu",
+    title: "Ancaman penyebaran foto pribadi jika menolak bertemu",
     narrative:
-      "Menerima 6 pesan beruntun yang mengancam akan menyebarkan foto pribadi ke rekan kerja apabila permintaan bertemu ditolak.",
+      "Menerima 6 pesan beruntun yang mengancam akan menyebarkan foto pribadi ke rekan kantor apabila permintaan bertemu di luar jam kerja ditolak.",
     linkedEvidenceId: "evd-1",
     createdAt: "2026-11-24T07:25:00Z",
   },
@@ -388,9 +404,33 @@ export const MOCK_CHRONOLOGY: ChronologyEntry[] = [
     category: "Verbal",
     title: "Intimidasi verbal melalui panggilan telepon berulang",
     narrative:
-      "Pelaku menghubungi dari nomor tidak dikenal sebanyak 4 kali dan melontarkan ancaman agar tidak menceritakan kejadian kepada keluarga.",
+      "Pelaku menghubungi dari nomor tidak dikenal sebanyak 4 kali dalam 30 menit dan melontarkan ancaman agar tidak menceritakan kejadian kepada keluarga.",
     linkedEvidenceId: "evd-2",
     createdAt: "2026-11-22T14:15:00Z",
+  },
+  {
+    id: "chr-3",
+    incidentDate: "2026-11-20T09:30:00Z",
+    locationText: "Area Parkir Stasiun Tebet, Jakarta Selatan",
+    perpetratorLabel: "Inisial R (Mantan Pasangan)",
+    category: "Fisik",
+    title: "Penarikan paksa lengan kanan saat hendak pulang kerja",
+    narrative:
+      "Pelaku menghadang di pintu keluar stasiun dan menarik lengan kanan secara paksa hingga menimbulkan memar. Pemeriksaan dilakukan di Klinik Pratama Tebet dua jam kemudian.",
+    linkedEvidenceId: "evd-3",
+    createdAt: "2026-11-20T12:00:00Z",
+  },
+  {
+    id: "chr-4",
+    incidentDate: "2026-11-15T08:50:00Z",
+    locationText: "Aplikasi Mobile Banking & Pesan Singkat",
+    perpetratorLabel: "Inisial R (Mantan Pasangan)",
+    category: "Finansial",
+    title: "Pemaksaan transfer dana dengan ancaman intimidasi",
+    narrative:
+      "Dipaksa mengirimkan dana Rp 3.500.000 dengan ancaman akan mendatangi tempat kerja dan membuat keributan di hadapan atasan.",
+    linkedEvidenceId: "evd-4",
+    createdAt: "2026-11-15T09:30:00Z",
   },
 ];
 
@@ -459,5 +499,231 @@ export const MOCK_SUPPORT_DIRECTORY: SupportOrganization[] = [
     isVerified: true,
     description:
       "Unit Pelaksana Teknis Daerah Perlindungan Perempuan dan Anak untuk layanan konseling psikologis, mediasi, dan rumah aman.",
+  },
+  {
+    id: "sup-6",
+    organizationName: "Yayasan Pulih Jakarta",
+    serviceType: "Psikologis",
+    province: "DKI Jakarta",
+    city: "Jakarta Selatan",
+    contactPhone: "0811-8436-633",
+    contactUrl: "https://yayasanpulih.org",
+    operatingHours: "Senin–Sabtu 09.00–17.00 WIB",
+    isVerified: false,
+    description:
+      "Layanan konseling psikologis berperspektif pemulihan trauma bagi penyintas kekerasan berbasis gender.",
+  },
+];
+
+export const MOCK_HANDOFFS: CaseHandoff[] = [
+  {
+    id: "hnd-1",
+    caseCode: "CASE-2026-0411",
+    partnerOrgId: "sup-4",
+    partnerOrgName: "LBH APIK Jakarta",
+    survivorAlias: "melati-aman",
+    status: "COUNSELING",
+    sharedEvidenceIds: ["evd-1", "evd-2", "evd-3"],
+    includeChronology: true,
+    survivorNote:
+      "Saya membutuhkan pendampingan hukum dan arahan untuk langkah perlindungan diri tanpa diketahui pihak kantor.",
+    createdAt: "2026-11-24T08:00:00Z",
+    updatedAt: "2026-11-24T10:30:00Z",
+    notes: [
+      {
+        id: "note-1",
+        handoffId: "hnd-1",
+        senderRole: "CASE_WORKER",
+        senderLabel: "Advokat Rina Kartika — LBH APIK",
+        message:
+          "Halo melati-aman, berkas bukti EVD-2026-0041 hingga 0043 serta kronologi sudah kami terima dalam kondisi utuh. Apakah Anda bersedia menjadwalkan sesi konsultasi daring 30 menit besok pukul 14.00 WIB?",
+        createdAt: "2026-11-24T09:15:00Z",
+      },
+      {
+        id: "note-2",
+        handoffId: "hnd-1",
+        senderRole: "SURVIVOR",
+        senderLabel: "melati-aman",
+        message:
+          "Bersedia Bu, besok pukul 14.00 WIB saya sedang berada di tempat yang aman. Mohon diarahkan juga apakah catatan klinik sudah cukup untuk langkah awal.",
+        createdAt: "2026-11-24T09:48:00Z",
+      },
+      {
+        id: "note-3",
+        handoffId: "hnd-1",
+        senderRole: "CASE_WORKER",
+        senderLabel: "Advokat Rina Kartika — LBH APIK",
+        message:
+          "Baik, jadwal konsultasi kami kunci untuk besok 14.00 WIB. Catatan klinik sangat membantu sebagai bukti pendukung awal, dan besok kami bantu siapkan surat pengantar resmi apabila Anda memutuskan melapor.",
+        createdAt: "2026-11-24T10:30:00Z",
+      },
+    ],
+  },
+  {
+    id: "hnd-2",
+    caseCode: "CASE-2026-0418",
+    partnerOrgId: "sup-3",
+    partnerOrgName: "SAFEnet (Aduan KBGO)",
+    survivorAlias: "melati-aman",
+    status: "IN_REVIEW",
+    sharedEvidenceIds: ["evd-1"],
+    includeChronology: true,
+    survivorNote:
+      "Mohon pendampingan keamanan digital untuk mencegah penyebaran foto pribadi melalui WhatsApp dan media sosial.",
+    createdAt: "2026-11-24T08:40:00Z",
+    updatedAt: "2026-11-24T11:10:00Z",
+    notes: [
+      {
+        id: "note-4",
+        handoffId: "hnd-2",
+        senderRole: "CASE_WORKER",
+        senderLabel: "Dimas Pratama — SAFEnet",
+        message:
+          "Laporan ancaman KBGO Anda sudah masuk antrean prioritas kami. Pastikan autentikasi dua langkah pada seluruh akun media sosial sudah aktif sementara kami menyiapkan jalur pelaporan platform.",
+        createdAt: "2026-11-24T11:10:00Z",
+      },
+    ],
+  },
+];
+
+const SENJA_EVIDENCE: EvidenceItem = {
+  id: "evd-5",
+  evidenceCode: "EVD-2026-0051",
+  originalFilename: "Screenshot_DM_Penguntitan_23Nov.png",
+  mimeType: "image/png",
+  fileSizeBytes: 621400,
+  sha256Hash:
+    "b5bb9d8014a0f9b1d61e21e796d78dccdf1352f23cd32812f4850b878ae4944c",
+  category: "KBGO",
+  description:
+    "Tangkapan layar pesan langsung dari 3 akun palsu yang menyebutkan alamat kos dan jam pulang kerja secara rinci.",
+  sealedAtUtc: "2026-11-23T12:18:00Z",
+};
+
+const SENJA_CHRONOLOGY: ChronologyEntry = {
+  id: "chr-5",
+  incidentDate: "2026-11-23T11:45:00Z",
+  locationText: "Media Sosial (Instagram DM)",
+  perpetratorLabel: "Akun anonim diduga mantan rekan kerja",
+  category: "KBGO",
+  title: "Penguntitan digital dan penyebaran informasi lokasi kos",
+  narrative:
+    "Tiga akun anonim mengirimkan foto depan gerbang kos beserta pesan ancaman jika tidak membalas telepon dalam 24 jam.",
+  linkedEvidenceId: "evd-5",
+  createdAt: "2026-11-23T12:25:00Z",
+};
+
+export const MOCK_MITRA_CASE_DETAILS: MitraCaseDetail[] = [
+  {
+    ...MOCK_HANDOFFS[0]!,
+    sharedEvidences: MOCK_EVIDENCES.slice(0, 3),
+    chronologyEntries: MOCK_CHRONOLOGY.slice(0, 3),
+  },
+  {
+    id: "hnd-3",
+    caseCode: "CASE-2026-0422",
+    partnerOrgId: "sup-4",
+    partnerOrgName: "LBH APIK Jakarta",
+    survivorAlias: "senja-teduh",
+    status: "IN_REVIEW",
+    sharedEvidenceIds: ["evd-5"],
+    includeChronology: true,
+    survivorNote:
+      "Mohon bantuan arahan hukum terkait penguntitan daring dan ancaman penyebaran alamat tempat tinggal saya.",
+    createdAt: "2026-11-23T13:10:00Z",
+    updatedAt: "2026-11-23T15:05:00Z",
+    notes: [
+      {
+        id: "note-5",
+        handoffId: "hnd-3",
+        senderRole: "CASE_WORKER",
+        senderLabel: "Advokat Rina Kartika — LBH APIK",
+        message:
+          "Terima kasih sudah menghubungi LBH APIK. Tim kami sedang meninjau tangkapan layar penguntitan Anda dan segera mengirimkan panduan pengamanan awal.",
+        createdAt: "2026-11-23T15:05:00Z",
+      },
+    ],
+    sharedEvidences: [SENJA_EVIDENCE],
+    chronologyEntries: [SENJA_CHRONOLOGY],
+  },
+  {
+    ...MOCK_HANDOFFS[1]!,
+    sharedEvidences: [MOCK_EVIDENCES[0]!],
+    chronologyEntries: [MOCK_CHRONOLOGY[0]!],
+  },
+  {
+    id: "hnd-4",
+    caseCode: "CASE-2026-0398",
+    partnerOrgId: "sup-5",
+    partnerOrgName: "UPTD PPA Jawa Tengah",
+    survivorAlias: "senja-teduh",
+    status: "LEGAL_ACTION",
+    sharedEvidenceIds: ["evd-5"],
+    includeChronology: true,
+    survivorNote:
+      "Membutuhkan pendampingan psikologis dan rujukan rumah aman sementara.",
+    createdAt: "2026-11-19T10:00:00Z",
+    updatedAt: "2026-11-22T16:20:00Z",
+    notes: [
+      {
+        id: "note-6",
+        handoffId: "hnd-4",
+        senderRole: "CASE_WORKER",
+        senderLabel: "Siti Rahmawati — UPTD PPA Jateng",
+        message:
+          "Pendampingan psikologis sesi pertama selesai dilaksanakan. Berkas rujukan pendampingan hukum lanjutan sudah disiapkan sesuai persetujuan Anda.",
+        createdAt: "2026-11-22T16:20:00Z",
+      },
+    ],
+    sharedEvidences: [SENJA_EVIDENCE],
+    chronologyEntries: [SENJA_CHRONOLOGY],
+  },
+];
+
+export const MOCK_ACCESS_CODES: AccessCodeItem[] = [
+  {
+    id: "code-1",
+    code: "SAPA129",
+    partnerOrgId: "sup-1",
+    issuedBy: "SAPA 129 (KemenPPPA)",
+    isActive: true,
+    usedCount: 14,
+    createdAt: "2026-10-01T08:00:00Z",
+  },
+  {
+    id: "code-2",
+    code: "LBHAPIK",
+    partnerOrgId: "sup-4",
+    issuedBy: "LBH APIK Jakarta",
+    isActive: true,
+    usedCount: 9,
+    createdAt: "2026-10-05T08:00:00Z",
+  },
+  {
+    id: "code-3",
+    code: "SAFENET",
+    partnerOrgId: "sup-3",
+    issuedBy: "SAFEnet (Aduan KBGO)",
+    isActive: true,
+    usedCount: 11,
+    createdAt: "2026-10-08T08:00:00Z",
+  },
+  {
+    id: "code-4",
+    code: "UPTDPPA",
+    partnerOrgId: "sup-5",
+    issuedBy: "UPTD PPA Jawa Tengah",
+    isActive: true,
+    usedCount: 6,
+    createdAt: "2026-10-12T08:00:00Z",
+  },
+  {
+    id: "code-5",
+    code: "SEVENTX2026",
+    partnerOrgId: null,
+    issuedBy: "Evaluasi SEVENT X",
+    isActive: true,
+    usedCount: 3,
+    createdAt: "2026-11-01T08:00:00Z",
   },
 ];

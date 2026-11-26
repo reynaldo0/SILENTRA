@@ -14,6 +14,7 @@ import { apiRequest } from "@/lib/api-client";
 import {
   MOCK_CHRONOLOGY,
   MOCK_EVIDENCES,
+  MOCK_HANDOFFS,
   MOCK_SUPPORT_DIRECTORY,
 } from "@/lib/mock-data";
 import type {
@@ -206,7 +207,7 @@ export function VaultDataProvider({ children }: { children: ReactNode }) {
   const [evidences, setEvidences] = useState<EvidenceItem[]>(MOCK_EVIDENCES);
   const [chronology, setChronology] =
     useState<ChronologyEntry[]>(MOCK_CHRONOLOGY);
-  const [handoffs, setHandoffs] = useState<CaseHandoff[]>([]);
+  const [handoffs, setHandoffs] = useState<CaseHandoff[]>(MOCK_HANDOFFS);
   const [supportOrgs, setSupportOrgs] = useState<SupportOrganization[]>(
     MOCK_SUPPORT_DIRECTORY,
   );

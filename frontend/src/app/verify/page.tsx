@@ -27,7 +27,6 @@ export default function PublicVerifyPage() {
   const [isChecking, setIsChecking] = useState(false);
   const [result, setResult] = useState<VerificationResult | null>(null);
 
-  const BrandIcon = AppIcons.vaultBrand;
   const UploadIcon = AppIcons.upload;
   const VerifiedIcon = AppIcons.verified;
   const TamperedIcon = AppIcons.tampered;
@@ -104,26 +103,24 @@ export default function PublicVerifyPage() {
 
   return (
     <div className="min-h-screen bg-[var(--vault-bg)] text-[var(--vault-ink)]">
-      <header className="sticky top-0 z-30 border-b border-[var(--vault-border)] bg-[var(--vault-surface)]">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--vault-primary)] text-white">
-              <BrandIcon className="h-5 w-5" strokeWidth={ICON_STROKE_WIDTH} />
+      <header className="sticky top-0 z-30 border-b border-[var(--hairline)] bg-[#EFE9DD]/90 backdrop-blur-[12px]">
+        <div className="mx-auto flex h-[58px] max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex items-center gap-4">
+            <Link
+              href="/"
+              className="font-serif text-[19px] font-medium tracking-[-0.02em] text-[var(--ink)]"
+            >
+              SamarSafe<span className="text-[var(--ink-blue)]">.</span>
+            </Link>
+            <span className="hidden font-mono text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--ink-muted)] sm:inline">
+              PORTAL VERIFIKASI PUBLIK SHA-256
             </span>
-            <div>
-              <p className="text-sm font-semibold text-[var(--vault-ink)]">
-                SamarSafe Integrity Verifier
-              </p>
-              <p className="text-xs text-[var(--vault-muted)]">
-                Portal Verifikasi Publik SHA-256
-              </p>
-            </div>
           </div>
 
           <div className="flex items-center gap-2">
             <Link
               href="/vault"
-              className="hidden min-h-[44px] items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--vault-border)] bg-[var(--vault-surface)] px-3.5 text-xs font-medium text-[var(--vault-ink)] hover:bg-[var(--vault-bg)] sm:inline-flex"
+              className="hidden min-h-[38px] items-center gap-1.5 rounded-none border border-[var(--hairline-strong)] px-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ink)] hover:border-[var(--ink-blue)] hover:text-[var(--ink-blue)] sm:inline-flex"
             >
               <BackIcon className="h-3.5 w-3.5" strokeWidth={ICON_STROKE_WIDTH} />
               Kembali ke Brankas
@@ -133,14 +130,17 @@ export default function PublicVerifyPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
         <div className="space-y-6">
-          <div>
-            <Badge tone="vault-primary">Akses Publik — Tanpa Login Brankas</Badge>
-            <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[var(--vault-ink)] sm:text-3xl">
-              Verifikasi Keutuhan Bukti Digital (SHA-256)
+          <div className="border-b border-[var(--hairline)] pb-6">
+            <Badge tone="vault-primary">AKSES PUBLIK — TANPA LOGIN BRANKAS</Badge>
+            <h1 className="mt-4 font-serif text-3xl font-medium tracking-[-0.01em] text-[var(--ink)] sm:text-4xl">
+              Verifikasi keutuhan{" "}
+              <span className="text-[var(--ink-blue)]">
+                bukti digital (SHA-256)
+              </span>
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--vault-muted)]">
+            <p className="mt-3 font-sans text-sm leading-relaxed text-[var(--ink-secondary)]">
               Diperuntukkan bagi pendamping hukum, LBH, atau penyidik untuk
               memastikan bahwa salinan file bukti tidak mengalami perubahan satu
               byte pun sejak tanggal pengamanan.

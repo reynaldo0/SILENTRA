@@ -17,7 +17,6 @@ export default function MitraLoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const BrandIcon = AppIcons.vaultBrand;
   const LockIcon = AppIcons.encrypted;
   const OrgIcon = AppIcons.organization;
 
@@ -39,44 +38,45 @@ export default function MitraLoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--vault-bg)] text-[var(--vault-ink)]">
-      <header className="border-b border-[var(--vault-border)] bg-[var(--vault-surface)]">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--vault-primary)] text-white">
-              <BrandIcon className="h-5 w-5" strokeWidth={ICON_STROKE_WIDTH} />
+      <header className="border-b border-[var(--hairline)] bg-[#EFE9DD]/90 backdrop-blur-[12px]">
+        <div className="mx-auto flex h-[58px] max-w-5xl items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-4">
+            <Link
+              href="/"
+              className="font-serif text-[19px] font-medium tracking-[-0.02em] text-[var(--ink)]"
+            >
+              SamarSafe<span className="text-[var(--ink-blue)]">.</span>
+            </Link>
+            <span className="hidden font-mono text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--ink-muted)] sm:inline">
+              PORTAL LEMBAGA PENDAMPING
             </span>
-            <div>
-              <p className="text-sm font-semibold text-[var(--vault-ink)]">
-                SamarSafe Portal Mitra
-              </p>
-              <p className="text-xs text-[var(--vault-muted)]">
-                Akses Staf Lembaga Terverifikasi &amp; Administrator
-              </p>
-            </div>
           </div>
 
           <Link
             href="/verify"
-            className="text-xs font-medium text-[var(--vault-primary)] hover:underline"
+            className="font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-[var(--ink-blue)] hover:underline"
           >
-            Verifikasi SHA-256 Publik
+            Cek Keaslian SHA-256
           </Link>
         </div>
       </header>
 
       <main className="mx-auto flex w-full max-w-md flex-1 items-center px-4 py-12">
-        <div className="w-full rounded-[var(--radius-lg)] border border-[var(--vault-border)] bg-[var(--vault-surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
+        <div className="w-full rounded-none border border-[var(--hairline-strong)] bg-[var(--paper-sheet)] p-6 sm:p-8">
           <Badge tone="vault-primary">
             <OrgIcon className="h-3.5 w-3.5" strokeWidth={ICON_STROKE_WIDTH} />
-            Rute Terpisah • Strict RBAC
+            AKSES KHUSUS PENDAMPING RESMI
           </Badge>
 
-          <h1 className="mt-4 text-xl font-semibold tracking-tight text-[var(--vault-ink)]">
-            Masuk Portal Pendamping &amp; Admin
+          <h1 className="mt-4 font-serif text-2xl font-medium tracking-[-0.01em] text-[var(--ink)]">
+            Masuk portal{" "}
+            <span className="text-[var(--ink-blue)]">
+              pendamping &amp; pengelola
+            </span>
           </h1>
-          <p className="mt-1.5 text-sm leading-relaxed text-[var(--vault-muted)]">
-            Khusus staf lembaga mitra terverifikasi (LBH, UPTD PPA, SAFEnet)
-            serta administrator sistem Zero-Knowledge.
+          <p className="mt-2 font-sans text-sm leading-relaxed text-[var(--ink-secondary)]">
+            Khusus staf lembaga pendamping terverifikasi (LBH, UPTD PPA,
+            SAFEnet) serta pengelola layanan.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">

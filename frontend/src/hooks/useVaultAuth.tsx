@@ -83,6 +83,7 @@ export function VaultAuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<VaultSession>(INITIAL_SESSION);
   const [localAccounts, setLocalAccounts] = useState<LocalAccount[]>([
     { alias: "melati-aman", pin: DEMO_VAULT_PIN },
+    { alias: "senja-teduh", pin: "441820" },
   ]);
   const tokenRef = useRef<string | null>(null);
 
@@ -242,11 +243,43 @@ export function VaultAuthProvider({ children }: { children: ReactNode }) {
         ) {
           setSession({
             isAuthenticated: true,
-            alias: "Advokat LBH APIK",
+            alias: "Advokat Rina Kartika — LBH APIK",
             role: "CASE_WORKER",
             partnerOrgId: "sup-4",
             partnerOrgName: "LBH APIK Jakarta",
             accessToken: `mem_jwt_mitra_${Date.now().toString(36)}`,
+            isBackendLive: false,
+            unlockedAt: Date.now(),
+          });
+          return { ok: true, role: "CASE_WORKER" };
+        }
+        if (
+          cleanEmail === "pendamping@safenet.or.id" &&
+          cleanPassword === "MitraAman2026!"
+        ) {
+          setSession({
+            isAuthenticated: true,
+            alias: "Dimas Pratama — SAFEnet",
+            role: "CASE_WORKER",
+            partnerOrgId: "sup-3",
+            partnerOrgName: "SAFEnet (Aduan KBGO)",
+            accessToken: `mem_jwt_safenet_${Date.now().toString(36)}`,
+            isBackendLive: false,
+            unlockedAt: Date.now(),
+          });
+          return { ok: true, role: "CASE_WORKER" };
+        }
+        if (
+          cleanEmail === "konselor@uptdppa.jatengprov.go.id" &&
+          cleanPassword === "MitraAman2026!"
+        ) {
+          setSession({
+            isAuthenticated: true,
+            alias: "Siti Rahmawati — UPTD PPA Jateng",
+            role: "CASE_WORKER",
+            partnerOrgId: "sup-5",
+            partnerOrgName: "UPTD PPA Jawa Tengah",
+            accessToken: `mem_jwt_uptd_${Date.now().toString(36)}`,
             isBackendLive: false,
             unlockedAt: Date.now(),
           });
@@ -258,7 +291,7 @@ export function VaultAuthProvider({ children }: { children: ReactNode }) {
         ) {
           setSession({
             isAuthenticated: true,
-            alias: "Admin SamarSafe",
+            alias: "Supervisor SamarSafe",
             role: "SYSTEM_ADMIN",
             partnerOrgId: null,
             partnerOrgName: null,

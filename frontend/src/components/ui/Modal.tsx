@@ -47,29 +47,29 @@ export function Modal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#0F172A]/45"
+            className="fixed inset-0 bg-[#141C2B]/55"
             aria-hidden="true"
           />
 
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="relative z-10 w-full max-w-md rounded-[var(--radius-lg)] border border-[var(--vault-border)] bg-[var(--vault-surface)] p-6 shadow-[var(--shadow-card)]"
+            exit={{ opacity: 0, y: 10 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="relative z-10 w-full max-w-md rounded-none border border-[var(--hairline-strong)] bg-[var(--paper)] p-6 text-[var(--ink)]"
           >
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start justify-between gap-4 border-b border-[var(--hairline)] pb-4">
               <div>
                 <h2
                   id="modal-title"
-                  className="text-lg font-semibold text-[var(--vault-ink)]"
+                  className="font-serif text-xl font-medium tracking-[-0.02em] text-[var(--ink)]"
                 >
                   {title}
                 </h2>
                 {description && (
-                  <p className="mt-1 text-sm text-[var(--vault-muted)]">
+                  <p className="mt-1.5 font-mono text-[11px] leading-[1.7] tracking-[0.04em] text-[var(--ink-secondary)]">
                     {description}
                   </p>
                 )}
@@ -78,7 +78,7 @@ export function Modal({
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup dialog"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--vault-muted)] hover:bg-[var(--vault-bg)] hover:text-[var(--vault-ink)] cursor-pointer"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-none border border-[var(--hairline)] text-[var(--ink-secondary)] hover:border-[var(--ink-blue)] hover:text-[var(--ink-blue)] cursor-pointer"
               >
                 <CloseIcon className="h-4 w-4" strokeWidth={ICON_STROKE_WIDTH} />
               </button>

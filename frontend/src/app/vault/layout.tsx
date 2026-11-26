@@ -28,7 +28,6 @@ export default function VaultLayout({ children }: { children: ReactNode }) {
   // FR-03.3: Auto-lock kembali ke DapurHarian jika tidak aktif 10 menit
   useAutoLock(true);
 
-  const BrandIcon = AppIcons.vaultBrand;
   const TextScaleIcon = AppIcons.textScale;
   const LockIcon = AppIcons.encrypted;
   const BackIcon = AppIcons.back;
@@ -53,27 +52,19 @@ export default function VaultLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-[var(--vault-bg)] text-[var(--vault-ink)]">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[var(--vault-border)] bg-[var(--vault-surface)]">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-30 border-b border-[var(--hairline)] bg-[#EFE9DD]/90 backdrop-blur-[12px]">
+        <div className="mx-auto flex h-[58px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex items-center gap-4">
             <Link
               href="/vault"
-              className="inline-flex items-center gap-2.5 text-[var(--vault-ink)]"
+              className="font-serif text-[19px] font-medium tracking-[-0.02em] text-[var(--ink)]"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--vault-primary)] text-white">
-                <BrandIcon className="h-5 w-5" strokeWidth={ICON_STROKE_WIDTH} />
-              </span>
-              <span className="text-base font-semibold tracking-tight">
-                SamarSafe
-              </span>
+              SamarSafe<span className="text-[var(--ink-blue)]">.</span>
             </Link>
 
-            <span className="hidden items-center gap-2 rounded-full border border-[#CCFBF1] bg-[var(--vault-primary-soft)] px-3 py-1 text-xs font-medium text-[var(--vault-primary)] md:inline-flex">
-              <span
-                className="h-2 w-2 rounded-full bg-[var(--vault-primary)]"
-                aria-hidden="true"
-              />
-              Sesi Terenkripsi (AES-256)
+            <span className="hidden items-center gap-2 border border-[var(--ink-blue)]/35 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--ink-blue)] md:inline-flex">
+              <LockIcon className="h-3 w-3" strokeWidth={ICON_STROKE_WIDTH} />
+              SESI TERENKRIPSI · AES-256
             </span>
           </div>
 
@@ -88,15 +79,15 @@ export default function VaultLayout({ children }: { children: ReactNode }) {
                   : "Perbesar ukuran teks untuk keterbacaan"
               }
               title="Ubah ukuran teks (Normal / Besar)"
-              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border px-3 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex min-h-[38px] min-w-[44px] items-center justify-center gap-1.5 rounded-none border px-3 font-mono text-[11px] font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer ${
                 isLargeText
-                  ? "border-[var(--vault-primary)] bg-[var(--vault-primary-soft)] text-[var(--vault-primary)]"
-                  : "border-[var(--vault-border)] bg-[var(--vault-surface)] text-[var(--vault-ink)] hover:bg-[var(--vault-bg)]"
+                  ? "border-[var(--ink-blue)] text-[var(--ink-blue)] bg-[var(--paper-deep)]"
+                  : "border-[var(--hairline-strong)] bg-transparent text-[var(--ink)] hover:border-[var(--ink-blue)] hover:text-[var(--ink-blue)]"
               }`}
             >
-              <TextScaleIcon className="h-4 w-4" strokeWidth={ICON_STROKE_WIDTH} />
+              <TextScaleIcon className="h-3.5 w-3.5" strokeWidth={ICON_STROKE_WIDTH} />
               <span className="hidden sm:inline">
-                {isLargeText ? "Teks Besar" : "Aa"}
+                {isLargeText ? "TEKS BESAR" : "AA"}
               </span>
             </button>
 
@@ -186,8 +177,8 @@ export default function VaultLayout({ children }: { children: ReactNode }) {
                     {session.alias ?? "Pengguna Anonim"}
                   </span>
                 </p>
-                <p className="mt-1">Tanpa Cookies • In-Memory Only</p>
-                <p className="mt-0.5">Auto-lock 10 menit</p>
+                <p className="mt-1">Tanpa Jejak di Perangkat</p>
+                <p className="mt-0.5">Kunci otomatis 10 menit</p>
               </div>
 
               <button

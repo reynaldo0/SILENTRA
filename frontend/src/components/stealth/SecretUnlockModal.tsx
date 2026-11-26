@@ -128,7 +128,7 @@ export function SecretUnlockModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Akses Ruang Aman SamarSafe"
-      description="Sesi hanya tersimpan di memori sementara dan langsung hilang saat Anda keluar."
+      description="Sesi Anda tidak meninggalkan jejak di perangkat dan langsung bersih saat Anda keluar."
     >
       {issuedRecoveryKey ? (
         <div className="space-y-4">
@@ -161,17 +161,17 @@ export function SecretUnlockModal({
         </div>
       ) : (
         <>
-          <div className="mb-5 flex items-center gap-2 rounded-[var(--radius-sm)] border border-[#CCFBF1] bg-[var(--vault-primary-soft)] px-3 py-2.5 text-xs text-[var(--vault-primary)]">
-            <ShieldIcon className="h-4 w-4 shrink-0" strokeWidth={ICON_STROKE_WIDTH} />
+          <div className="mb-5 flex items-center gap-2 border border-[var(--ink-blue)]/35 bg-[var(--paper-deep)] px-3.5 py-2.5 font-sans text-xs leading-relaxed text-[var(--ink)]">
+            <ShieldIcon className="h-4 w-4 shrink-0 text-[var(--ink-blue)]" strokeWidth={ICON_STROKE_WIDTH} />
             <span>
-              Tanpa cookie permanen. Tekan <kbd className="font-mono font-semibold">ESC</kbd> 2x kapan saja untuk keluar instan.
+              Tanpa jejak di perangkat. Tekan <kbd className="border border-[var(--hairline-strong)] px-1 font-mono font-bold">ESC</kbd> 2x kapan saja untuk keluar seketika.
             </span>
           </div>
 
           <div
             role="tablist"
             aria-label="Mode akses brankas"
-            className="mb-5 grid grid-cols-2 rounded-[var(--radius-sm)] border border-[var(--vault-border)] bg-[var(--vault-bg)] p-1"
+            className="mb-5 grid grid-cols-2 border border-[var(--hairline-strong)] bg-[var(--paper-deep)]"
           >
             <button
               type="button"
@@ -181,10 +181,10 @@ export function SecretUnlockModal({
                 setMode("unlock");
                 setServerError(null);
               }}
-              className={`min-h-[38px] rounded-[var(--radius-sm)] text-sm font-medium transition-colors cursor-pointer ${
+              className={`min-h-[40px] font-mono text-[11px] font-bold uppercase tracking-[0.09em] transition-colors cursor-pointer ${
                 mode === "unlock"
-                  ? "bg-[var(--vault-surface)] text-[var(--vault-ink)] shadow-[var(--shadow-subtle)]"
-                  : "text-[var(--vault-muted)] hover:text-[var(--vault-ink)]"
+                  ? "bg-[var(--paper-sheet)] text-[var(--ink-blue)] border-b-2 border-[var(--ink-blue)]"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
               }`}
             >
               Buka Brankas
@@ -197,10 +197,10 @@ export function SecretUnlockModal({
                 setMode("register");
                 setServerError(null);
               }}
-              className={`min-h-[38px] rounded-[var(--radius-sm)] text-sm font-medium transition-colors cursor-pointer ${
+              className={`min-h-[40px] border-l border-[var(--hairline)] font-mono text-[11px] font-bold uppercase tracking-[0.09em] transition-colors cursor-pointer ${
                 mode === "register"
-                  ? "bg-[var(--vault-surface)] text-[var(--vault-ink)] shadow-[var(--shadow-subtle)]"
-                  : "text-[var(--vault-muted)] hover:text-[var(--vault-ink)]"
+                  ? "bg-[var(--paper-sheet)] text-[var(--ink-blue)] border-b-2 border-[var(--ink-blue)]"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
               }`}
             >
               Aktivasi Baru

@@ -20,25 +20,28 @@ export default function VaultOverviewPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--hairline)] pb-5">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--vault-primary)]">
-            Ringkasan Brankas
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ink-blue)]">
+            RINGKASAN BRANKAS
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--vault-ink)]">
-            Ruang Penyimpanan Aman Anda
+          <h1 className="mt-1.5 font-serif text-3xl font-medium tracking-[-0.01em] text-[var(--ink)]">
+            Ruang penyimpanan{" "}
+            <span className="text-[var(--ink-blue)]">
+              aman Anda
+            </span>
           </h1>
-          <p className="mt-1 text-sm text-[var(--vault-muted)]">
+          <p className="mt-2 font-sans text-sm leading-relaxed text-[var(--ink-secondary)]">
             Seluruh bukti dicatat dengan sidik jari SHA-256 dan pratinjau
-            diburaikan secara otomatis untuk ketenangan Anda.
+            disamarkan otomatis untuk ketenangan Anda.
           </p>
         </div>
 
         <Link
           href="/vault/evidence"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--vault-primary)] px-4 text-sm font-medium text-white hover:bg-[var(--vault-primary-hover)] transition-colors"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-none border border-[var(--ink)] bg-[var(--ink)] px-5 font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-[var(--paper)] transition-colors hover:bg-[#222D42]"
         >
-          <UploadIcon className="h-4 w-4" strokeWidth={ICON_STROKE_WIDTH} />
+          <UploadIcon className="h-3.5 w-3.5" strokeWidth={ICON_STROKE_WIDTH} />
           Unggah Bukti Baru
         </Link>
       </div>
