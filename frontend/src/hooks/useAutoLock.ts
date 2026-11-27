@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useStealthMode } from "@/hooks/useStealthMode";
 import { useVaultAuth } from "@/hooks/useVaultAuth";
 
 const AUTO_LOCK_MS = 10 * 60 * 1000; // 10 menit sesuai FR-03.3
@@ -9,6 +10,7 @@ const AUTO_LOCK_MS = 10 * 60 * 1000; // 10 menit sesuai FR-03.3
 export function useAutoLock(enabled = true) {
   const router = useRouter();
   const { wipeSession } = useVaultAuth();
+  const { activateCamouflage } = useStealthMode();
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -20,7 +22,8 @@ export function useAutoLock(enabled = true) {
       }
       timerRef.current = setTimeout(() => {
         wipeSession();
-        router.replace("/saku");
+        activateCamouflage();
+        router.replace("/");
       }, AUTO_LOCK_MS);
     };
 
@@ -45,5 +48,5 @@ export function useAutoLock(enabled = true) {
         window.removeEventListener(eventName, resetTimer),
       );
     };
-  }, [enabled, wipeSession, router]);
+  }, [enabled, wipeSession, activateCamouflage, router]);
 }

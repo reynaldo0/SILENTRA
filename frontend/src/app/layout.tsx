@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { QuickExitListener } from "@/components/stealth/QuickExitListener";
 import { SurfaceGrain } from "@/components/ui/SurfaceGrain";
+import { StealthModeProvider } from "@/hooks/useStealthMode";
 import { VaultAuthProvider } from "@/hooks/useVaultAuth";
 import { VaultDataProvider } from "@/hooks/useVaultData";
 import "./globals.css";
@@ -33,12 +34,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="min-h-screen antialiased">
         <SurfaceGrain />
-        <VaultAuthProvider>
-          <VaultDataProvider>
-            <QuickExitListener />
-            {children}
-          </VaultDataProvider>
-        </VaultAuthProvider>
+        <StealthModeProvider>
+          <VaultAuthProvider>
+            <VaultDataProvider>
+              <QuickExitListener />
+              {children}
+            </VaultDataProvider>
+          </VaultAuthProvider>
+        </StealthModeProvider>
       </body>
     </html>
   );

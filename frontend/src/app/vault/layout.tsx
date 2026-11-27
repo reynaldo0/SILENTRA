@@ -3,8 +3,10 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { SecretUnlockModal } from "@/components/stealth/SecretUnlockModal";
 import { QuickExitButton } from "@/components/vault/QuickExitButton";
 import { useAutoLock } from "@/hooks/useAutoLock";
+import { useStealthMode } from "@/hooks/useStealthMode";
 import { useVaultAuth } from "@/hooks/useVaultAuth";
 import { AppIcons, ICON_STROKE_WIDTH } from "@/lib/icon-map";
 
@@ -23,14 +25,20 @@ export default function VaultLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { session, wipeSession } = useVaultAuth();
+  const { activateCamouflage, deactivateCamouflage } = useStealthMode();
   const [isLargeText, setIsLargeText] = useState(false);
+  const [isUnlockModalOpen, setIsUnlockModalOpen] = useState(false);
 
-  // FR-03.3: Auto-lock kembali ke DapurHarian jika tidak aktif 10 menit
-  useAutoLock(true);
+  const isAuthorizedSurvivor =
+    session.isAuthenticated && session.role === "SURVIVOR";
+
+  // FR-03.3: Auto-lock kembali ke Mode Penyamaran (di root /) jika tidak aktif 10 menit
+  useAutoLock(isAuthorizedSurvivor);
 
   const TextScaleIcon = AppIcons.textScale;
   const LockIcon = AppIcons.encrypted;
   const BackIcon = AppIcons.back;
+  const WalletIcon = AppIcons.wallet;
 
   const handleToggleTextScale = () => {
     const next = !isLargeText;
@@ -44,10 +52,78 @@ export default function VaultLayout({ children }: { children: ReactNode }) {
     }
   };
 
+  // Kunci sesi & langsung tampilkan Mode Penyamaran di root / (tanpa prefix /saku)
   const handleLockToStealth = () => {
     wipeSession();
-    router.replace("/saku");
+    activateCamouflage();
+    router.replace("/");
   };
+
+  // Logout normal: akhiri sesi dengan tenang & kembali ke landing page awal (tanpa hapus riwayat Chrome / redirect Google)
+  const handleNormalLogout = () => {
+    wipeSession();
+    deactivateCamouflage();
+    router.replace("/");
+  };
+
+  if (!isAuthorizedSurvivor) {
+    return (
+      <div className="flex min-h-screen flex-col bg-[var(--paper)] text-[var(--ink)]">
+        <header className="border-b border-[var(--hairline)] bg-[#EFE9DD]/90 backdrop-blur-[12px]">
+          <div className="mx-auto flex h-[58px] max-w-5xl items-center justify-between px-4 sm:px-6">
+            <Link
+              href="/"
+              className="font-serif text-[19px] font-medium tracking-[-0.01em] text-[var(--ink)]"
+            >
+              SamarSafe<span className="text-[var(--ink-blue)]">.</span>
+            </Link>
+            <QuickExitButton compact />
+          </div>
+        </header>
+
+        <main className="mx-auto flex w-full max-w-md flex-1 items-center px-4 py-12">
+          <div className="w-full border border-[var(--hairline-strong)] bg-[var(--paper-sheet)] p-6 sm:p-8">
+            <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-[var(--ink-blue)]">
+              <LockIcon className="h-3.5 w-3.5" strokeWidth={ICON_STROKE_WIDTH} />
+              BRANKAS TERKUNCI
+            </p>
+            <h1 className="mt-3 font-serif text-2xl font-medium tracking-[-0.01em] text-[var(--ink)]">
+              Verifikasi akses brankas Anda
+            </h1>
+            <p className="mt-2 font-sans text-sm leading-relaxed text-[var(--ink-secondary)]">
+              Untuk melindungi privasi dan berkas terenkripsi AES-256, Anda
+              perlu memasukkan alias dan PIN brankas terlebih dahulu sebelum
+              membuka halaman ini.
+            </p>
+
+            <div className="mt-6 flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => setIsUnlockModalOpen(true)}
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 border border-[var(--ink)] bg-[var(--ink)] px-5 font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-[var(--paper)] transition-colors hover:bg-[#222D42] cursor-pointer"
+              >
+                <LockIcon className="h-4 w-4" strokeWidth={ICON_STROKE_WIDTH} />
+                Masukkan Alias &amp; PIN Brankas
+              </button>
+
+              <Link
+                href="/"
+                className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 border border-[var(--hairline-strong)] px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ink)] hover:border-[var(--ink-blue)] hover:text-[var(--ink-blue)]"
+              >
+                <BackIcon className="h-3.5 w-3.5" strokeWidth={ICON_STROKE_WIDTH} />
+                Kembali ke Halaman Awal
+              </Link>
+            </div>
+          </div>
+        </main>
+
+        <SecretUnlockModal
+          isOpen={isUnlockModalOpen}
+          onClose={() => setIsUnlockModalOpen(false)}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[var(--vault-bg)] text-[var(--vault-ink)]">
@@ -89,6 +165,16 @@ export default function VaultLayout({ children }: { children: ReactNode }) {
               <span className="hidden sm:inline">
                 {isLargeText ? "TEKS BESAR" : "AA"}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleNormalLogout}
+              title="Keluar Sesi (Logout) — kembali ke halaman awal tanpa keluar dari situs"
+              className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-none border border-[var(--hairline-strong)] bg-transparent px-3 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ink)] transition-colors hover:border-[var(--ink-blue)] hover:text-[var(--ink-blue)] cursor-pointer"
+            >
+              <BackIcon className="h-3.5 w-3.5" strokeWidth={ICON_STROKE_WIDTH} />
+              <span className="hidden md:inline">Logout</span>
             </button>
 
             <QuickExitButton />
@@ -184,10 +270,19 @@ export default function VaultLayout({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={handleLockToStealth}
-                className="mt-3 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--vault-border)] bg-[var(--vault-surface)] px-3 text-xs font-medium text-[var(--vault-muted)] hover:bg-[var(--vault-bg)] hover:text-[var(--vault-ink)] cursor-pointer"
+                className="mt-3 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-none border border-[var(--hairline-strong)] bg-[var(--vault-surface)] px-3 text-xs font-medium text-[var(--ink)] hover:border-[var(--ink-blue)] hover:text-[var(--ink-blue)] cursor-pointer"
+              >
+                <WalletIcon className="h-3.5 w-3.5" strokeWidth={ICON_STROKE_WIDTH} />
+                Kunci ke Mode Penyamaran
+              </button>
+
+              <button
+                type="button"
+                onClick={handleNormalLogout}
+                className="mt-2 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-none border border-[var(--hairline)] bg-transparent px-3 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--ink)] hover:text-[var(--ink)] cursor-pointer"
               >
                 <BackIcon className="h-3.5 w-3.5" strokeWidth={ICON_STROKE_WIDTH} />
-                Kunci ke Mode Kamuflase
+                Keluar Sesi (Logout)
               </button>
             </div>
           </div>

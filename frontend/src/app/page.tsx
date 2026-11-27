@@ -11,8 +11,11 @@ import {
 import { EditorialWaveRibbon } from "@/components/editorial/EditorialWaveRibbon";
 import { SpreadWordmark } from "@/components/editorial/SpreadWordmark";
 import { TravellingSealArtifact } from "@/components/editorial/TravellingSealArtifact";
+import { MitraLoginModal } from "@/components/stealth/MitraLoginModal";
+import { SakuHarianView } from "@/components/stealth/SakuHarianView";
 import { SecretUnlockModal } from "@/components/stealth/SecretUnlockModal";
 import { QuickExitButton } from "@/components/vault/QuickExitButton";
+import { useStealthMode } from "@/hooks/useStealthMode";
 import { useVaultAuth } from "@/hooks/useVaultAuth";
 import { AppIcons, ICON_STROKE_WIDTH } from "@/lib/icon-map";
 
@@ -111,14 +114,17 @@ const MEASUREMENT_ROWS = [
 
 export default function SamarSafeLandingPage() {
   const router = useRouter();
-  const { unlockWithCredentials } = useVaultAuth();
+  const { session } = useVaultAuth();
+  const { isCamouflageActive, activateCamouflage, deactivateCamouflage } =
+    useStealthMode();
   const [isUnlockOpen, setIsUnlockOpen] = useState(false);
-  const [isLaunchingDemo, setIsLaunchingDemo] = useState(false);
+  const [isMitraLoginOpen, setIsMitraLoginOpen] = useState(false);
 
   const ArrowRightIcon = AppIcons.arrowRight;
 
   // One-shot entry reveals scoped to js-motion (only when prefers-reduced-motion is not set)
   useEffect(() => {
+    if (isCamouflageActive) return;
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (mq.matches) return;
 
@@ -145,17 +151,29 @@ export default function SamarSafeLandingPage() {
       observer.disconnect();
       document.documentElement.classList.remove("js-motion");
     };
-  }, []);
+  }, [isCamouflageActive]);
 
-  const handleOneClickSurvivorDemo = async () => {
-    setIsLaunchingDemo(true);
-    const res = await unlockWithCredentials("melati-aman", "882910");
-    setIsLaunchingDemo(false);
-    if (res.ok) {
+  if (isCamouflageActive) {
+    return <SakuHarianView onExitCamouflage={deactivateCamouflage} />;
+  }
+
+  const handleOpenSurvivorVault = () => {
+    if (session.isAuthenticated && session.role === "SURVIVOR") {
       router.push("/vault");
-    } else {
-      setIsUnlockOpen(true);
+      return;
     }
+    setIsUnlockOpen(true);
+  };
+
+  const handleOpenMitraPortal = () => {
+    if (
+      session.isAuthenticated &&
+      (session.role === "CASE_WORKER" || session.role === "SYSTEM_ADMIN")
+    ) {
+      router.push("/mitra/dashboard");
+      return;
+    }
+    setIsMitraLoginOpen(true);
   };
 
   return (
@@ -201,12 +219,13 @@ export default function SamarSafeLandingPage() {
           </nav>
 
           <div className="flex items-center gap-2.5">
-            <Link
-              href="/saku"
-              className="hidden min-h-[38px] items-center rounded-none border border-[var(--hairline-strong)] px-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ink)] transition-colors hover:border-[var(--ink-blue)] hover:text-[var(--ink-blue)] sm:inline-flex"
+            <button
+              type="button"
+              onClick={activateCamouflage}
+              className="hidden min-h-[38px] items-center rounded-none border border-[var(--hairline-strong)] px-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ink)] transition-colors hover:border-[var(--ink-blue)] hover:text-[var(--ink-blue)] sm:inline-flex cursor-pointer"
             >
               Mode Penyamaran
-            </Link>
+            </button>
             <QuickExitButton compact />
           </div>
         </div>
@@ -254,7 +273,7 @@ export default function SamarSafeLandingPage() {
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => setIsUnlockOpen(true)}
+                  onClick={handleOpenSurvivorVault}
                   className="inline-flex min-h-[46px] items-center justify-center gap-2.5 rounded-none border border-[var(--ink)] bg-[var(--ink)] px-6 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--paper)] transition-colors hover:bg-[#222D42] cursor-pointer"
                 >
                   Mulai Amankan Bukti
@@ -264,12 +283,13 @@ export default function SamarSafeLandingPage() {
                   />
                 </button>
 
-                <Link
-                  href="/saku"
-                  className="inline-flex min-h-[46px] items-center justify-center rounded-none border border-[var(--hairline-strong)] bg-transparent px-5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ink)] transition-colors hover:border-[var(--ink-blue)] hover:text-[var(--ink-blue)]"
+                <button
+                  type="button"
+                  onClick={activateCamouflage}
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-none border border-[var(--hairline-strong)] bg-transparent px-5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ink)] transition-colors hover:border-[var(--ink-blue)] hover:text-[var(--ink-blue)] cursor-pointer"
                 >
                   Buka Mode Penyamaran
-                </Link>
+                </button>
               </div>
             </div>
 
@@ -546,19 +566,19 @@ export default function SamarSafeLandingPage() {
               <div className="grid grid-cols-1 divide-y divide-[var(--hairline)] sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
                 <button
                   type="button"
-                  disabled={isLaunchingDemo}
-                  onClick={handleOneClickSurvivorDemo}
-                  className="group flex flex-col justify-between p-6 text-left transition-colors hover:bg-[var(--paper)] cursor-pointer disabled:opacity-60"
+                  onClick={handleOpenSurvivorVault}
+                  className="group flex flex-col justify-between p-6 text-left transition-colors hover:bg-[var(--paper)] cursor-pointer"
                 >
                   <div>
                     <p className="font-mono text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--ink-blue)]">
                       01 · PENYINTAS
                     </p>
                     <p className="mt-2.5 font-serif text-xl font-medium text-[var(--ink)]">
-                      {isLaunchingDemo ? "Membuka Brankas..." : "Brankas Penyintas"}
+                      Brankas Penyintas
                     </p>
                     <p className="mt-2 font-sans text-[13px] leading-[1.65] text-[var(--ink-secondary)]">
-                      Masuk 1 klik dengan akun uji melati-aman dan PIN 882910.
+                      Masuk dengan alias &amp; PIN pribadi untuk membuka brankas
+                      terenkripsi AES-256.
                     </p>
                   </div>
                   <span className="mt-6 inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ink-blue)]">
@@ -570,9 +590,10 @@ export default function SamarSafeLandingPage() {
                   </span>
                 </button>
 
-                <Link
-                  href="/saku"
-                  className="group flex flex-col justify-between p-6 text-left transition-colors hover:bg-[var(--paper)]"
+                <button
+                  type="button"
+                  onClick={activateCamouflage}
+                  className="group flex flex-col justify-between p-6 text-left transition-colors hover:bg-[var(--paper)] cursor-pointer"
                 >
                   <div>
                     <p className="font-mono text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--ink-blue)]">
@@ -582,22 +603,24 @@ export default function SamarSafeLandingPage() {
                       Mode SakuHarian
                     </p>
                     <p className="mt-2 font-sans text-[13px] leading-[1.65] text-[var(--ink-secondary)]">
-                      Layar catatan pengeluaran harian. Ketik 882910 di kolom
-                      pencarian.
+                      Layar catatan pengeluaran harian di URL utama. Ketik
+                      882910 di pencarian, atau klik 3x logo SakuHarian di kiri
+                      atas untuk kembali.
                     </p>
                   </div>
                   <span className="mt-6 inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ink-blue)]">
-                    Coba Penyamaran
+                    Aktifkan Penyamaran
                     <ArrowRightIcon
                       className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
                       strokeWidth={ICON_STROKE_WIDTH}
                     />
                   </span>
-                </Link>
+                </button>
 
-                <Link
-                  href="/mitra/login"
-                  className="group flex flex-col justify-between p-6 text-left transition-colors hover:bg-[var(--paper)]"
+                <button
+                  type="button"
+                  onClick={handleOpenMitraPortal}
+                  className="group flex flex-col justify-between p-6 text-left transition-colors hover:bg-[var(--paper)] cursor-pointer"
                 >
                   <div>
                     <p className="font-mono text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--ink-blue)]">
@@ -607,7 +630,8 @@ export default function SamarSafeLandingPage() {
                       Portal Lembaga Mitra
                     </p>
                     <p className="mt-2 font-sans text-[13px] leading-[1.65] text-[var(--ink-secondary)]">
-                      Akses khusus staf LBH APIK, UPTD PPA, dan pengelola layanan.
+                      Masuk khusus staf LBH APIK, SAFEnet, UPTD PPA, dan
+                      supervisor layanan.
                     </p>
                   </div>
                   <span className="mt-6 inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ink-blue)]">
@@ -617,7 +641,7 @@ export default function SamarSafeLandingPage() {
                       strokeWidth={ICON_STROKE_WIDTH}
                     />
                   </span>
-                </Link>
+                </button>
 
                 <Link
                   href="/verify"
@@ -678,7 +702,7 @@ export default function SamarSafeLandingPage() {
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => setIsUnlockOpen(true)}
+                  onClick={handleOpenSurvivorVault}
                   className="inline-flex min-h-[46px] items-center justify-center rounded-none border border-[var(--ink)] bg-[var(--ink)] px-6 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--paper)] transition-colors hover:bg-[#222D42] cursor-pointer"
                 >
                   Buka Brankas
@@ -709,6 +733,11 @@ export default function SamarSafeLandingPage() {
       <SecretUnlockModal
         isOpen={isUnlockOpen}
         onClose={() => setIsUnlockOpen(false)}
+      />
+
+      <MitraLoginModal
+        isOpen={isMitraLoginOpen}
+        onClose={() => setIsMitraLoginOpen(false)}
       />
     </div>
   );
