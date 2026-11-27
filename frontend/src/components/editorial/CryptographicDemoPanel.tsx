@@ -186,8 +186,8 @@ export function CryptographicDemoPanel() {
               onClick={() => setActiveId(variant.id)}
               className={`min-h-[42px] rounded-none border px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer ${
                 isSelected
-                  ? "border-[var(--ink-blue)] text-[var(--ink-blue)] bg-[var(--paper)]"
-                  : "border-[var(--hairline)] text-[var(--ink-secondary)] hover:border-[var(--ink)] hover:text-[var(--ink)] bg-transparent"
+                  ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                  : "border-[var(--hairline)] text-[var(--ink-secondary)] hover:border-[var(--cyan)] hover:text-[var(--ink)] bg-white"
               }`}
             >
               <span className="mr-2 opacity-60">{variant.code}</span>
@@ -219,14 +219,14 @@ export function CryptographicDemoPanel() {
               aria-label={`Diagram alur ${active.label}`}
               className="h-auto w-full"
             >
-              {/* Faint archival architectural baseline grid */}
+              {/* Faint architectural baseline grid */}
               <line
                 x1="24"
                 y1="130"
                 x2="756"
                 y2="130"
-                stroke="#141C2B"
-                strokeOpacity="0.09"
+                stroke="#13336E"
+                strokeOpacity="0.1"
                 strokeDasharray="4 4"
               />
               <line
@@ -234,7 +234,7 @@ export function CryptographicDemoPanel() {
                 y1="28"
                 x2="756"
                 y2="28"
-                stroke="#141C2B"
+                stroke="#13336E"
                 strokeOpacity="0.06"
               />
               <line
@@ -242,16 +242,16 @@ export function CryptographicDemoPanel() {
                 y1="238"
                 x2="756"
                 y2="238"
-                stroke="#141C2B"
+                stroke="#13336E"
                 strokeOpacity="0.06"
               />
 
-              {/* Self-Drawing Primary Ink-Blue Output Path */}
+              {/* Self-Drawing Primary Cyan Output Path */}
               <path
                 ref={pathRef}
                 d={active.pathD}
-                stroke="#2C4A8F"
-                strokeWidth="2.1"
+                stroke="#56CFE0"
+                strokeWidth="2.6"
                 strokeLinecap="square"
                 strokeLinejoin="miter"
               />
@@ -262,7 +262,7 @@ export function CryptographicDemoPanel() {
                   <text
                     x={note.x}
                     y={note.y}
-                    fill="#141C2B"
+                    fill="#13336E"
                     fontFamily="var(--font-courier-prime), monospace"
                     fontSize="10.5"
                     fontWeight="700"
@@ -273,7 +273,7 @@ export function CryptographicDemoPanel() {
                   <text
                     x={note.x}
                     y={note.y + 14}
-                    fill="#4A5364"
+                    fill="#354F7D"
                     fontFamily="var(--font-courier-prime), monospace"
                     fontSize="9.5"
                     letterSpacing="0.5"

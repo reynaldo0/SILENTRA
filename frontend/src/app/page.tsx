@@ -178,14 +178,14 @@ export default function SamarSafeLandingPage() {
 
   return (
     <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
-      {/* Fixed 58px Translucent Stationery Navigation */}
-      <header className="fixed inset-x-0 top-0 z-40 h-[58px] border-b border-[var(--hairline)] bg-[#EFE9DD]/88 backdrop-blur-[12px]">
+      {/* Fixed 58px Translucent 60-30-10 Navigation */}
+      <header className="fixed inset-x-0 top-0 z-40 h-[58px] border-b border-[var(--hairline)] bg-white/92 backdrop-blur-[12px]">
         <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
           <Link
             href="/"
-            className="font-serif text-[19px] font-medium tracking-[-0.01em] text-[var(--ink)]"
+            className="font-serif text-[19px] font-semibold tracking-[-0.01em] text-[var(--ink)]"
           >
-            SamarSafe<span className="text-[var(--ink-blue)]">.</span>
+            SamarSafe<span className="text-[var(--cyan)]">.</span>
           </Link>
 
           <nav
@@ -241,7 +241,8 @@ export default function SamarSafeLandingPage() {
           <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-5 pt-12 sm:px-8 sm:pt-16 lg:px-12 lg:pt-20">
             {/* Copy block <= 46vw on desktop */}
             <div className="relative z-30 max-w-2xl lg:max-w-[46vw]">
-              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-[var(--ink-blue)]">
+              <p className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-[var(--cyan-ink)]">
+                <span className="inline-block h-2 w-2 bg-[var(--cyan)]" aria-hidden="true" />
                 RUANG AMAN PENYINTAS · BRANKAS BUKTI TERENKRIPSI
               </p>
 
@@ -250,7 +251,7 @@ export default function SamarSafeLandingPage() {
                 style={{ fontSize: "clamp(34px, 4.4vw, 62px)" }}
               >
                 Simpan bukti kejadian dengan aman dan melapor{" "}
-                <span className="text-[var(--ink-blue)]">
+                <span className="border-b-[3px] border-[var(--cyan)] pb-0.5 text-[var(--ink)]">
                   tanpa meninggalkan jejak
                 </span>
                 .
@@ -336,7 +337,7 @@ export default function SamarSafeLandingPage() {
           <SpreadWordmark scrollReactive />
         </section>
 
-        <EditorialWaveRibbon fromBg="#E5DED0" toBg="#EFE9DD" variant="contour" />
+        <EditorialWaveRibbon fromBg="#F3F8FC" toBg="#FFFFFF" variant="contour" />
 
         {/* 02 · ARGUMENT SECTION (Two-Column Editorial on #EFE9DD) */}
         <section
@@ -389,7 +390,7 @@ export default function SamarSafeLandingPage() {
           </div>
         </section>
 
-        <EditorialWaveRibbon fromBg="#EFE9DD" toBg="#E5DED0" variant="ribbon" />
+        <EditorialWaveRibbon fromBg="#FFFFFF" toBg="#F3F8FC" variant="ribbon" />
 
         {/* 03 · SELF-DRAWING DEMONSTRATION SECTION (#E5DED0) */}
         <section
@@ -430,8 +431,8 @@ export default function SamarSafeLandingPage() {
         </section>
 
         <EditorialWaveRibbon
-          fromBg="#E5DED0"
-          toBg="#EFE9DD"
+          fromBg="#F3F8FC"
+          toBg="#FFFFFF"
           variant="topographic"
         />
 
@@ -487,8 +488,8 @@ export default function SamarSafeLandingPage() {
         </section>
 
         <EditorialWaveRibbon
-          fromBg="#EFE9DD"
-          toBg="#E5DED0"
+          fromBg="#FFFFFF"
+          toBg="#F3F8FC"
           variant="contour"
           flip
         />
@@ -673,8 +674,8 @@ export default function SamarSafeLandingPage() {
         </section>
 
         <EditorialWaveRibbon
-          fromBg="#E5DED0"
-          toBg="#EFE9DD"
+          fromBg="#F3F8FC"
+          toBg="#FFFFFF"
           variant="ribbon"
           flip
         />

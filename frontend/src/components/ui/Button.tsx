@@ -22,9 +22,9 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   "stealth-outline":
     "bg-transparent text-[var(--stealth-ink)] border border-[var(--stealth-border)] hover:border-[var(--stealth-ink)]",
   "vault-primary":
-    "bg-[var(--ink)] text-[var(--paper)] hover:bg-[#222D42] border border-[var(--ink)]",
+    "bg-[var(--ink)] text-white hover:bg-[#0D2552] border border-[var(--ink)]",
   "vault-outline":
-    "bg-transparent text-[var(--ink)] border border-[var(--hairline-strong)] hover:border-[var(--ink-blue)] hover:text-[var(--ink-blue)]",
+    "bg-white text-[var(--ink)] border border-[var(--hairline-strong)] hover:border-[var(--cyan)] hover:text-[var(--ink)]",
   "vault-danger":
     "bg-[var(--danger-crimson)] text-[#FAF6EE] hover:bg-[var(--danger-crimson-dark)] border border-[var(--danger-crimson)]",
   ghost:

@@ -100,10 +100,10 @@ export function TravellingSealArtifact() {
       className="travelling-artifact pointer-events-none fixed left-0 top-0 z-20 hidden select-none will-change-transform lg:block"
       style={{
         width: "clamp(250px, 24vw, 350px)",
-        filter: "drop-shadow(0 26px 34px rgba(20, 28, 43, 0.18))",
+        filter: "drop-shadow(0 24px 32px rgba(19, 51, 110, 0.16))",
       }}
     >
-      {/* Archival Forensic Evidence Folio Cut-Out */}
+      {/* Archival Forensic Evidence Folio Cut-Out (60% White, 30% #13336E, 10% #56CFE0) */}
       <svg
         viewBox="0 0 340 420"
         fill="none"
@@ -113,23 +113,22 @@ export function TravellingSealArtifact() {
         {/* Back Folder Tab */}
         <path
           d="M16 24 H134 L152 44 H324 V404 H16 V24 Z"
-          fill="#DFD6C5"
-          stroke="#141C2B"
-          strokeOpacity="0.28"
-          strokeWidth="1"
+          fill="#13336E"
         />
 
-        {/* Main Archival Manila Sheet */}
+        {/* Main Crisp White Archival Sheet */}
         <rect
           x="10"
           y="44"
           width="314"
           height="366"
-          fill="#F6F2E9"
-          stroke="#141C2B"
-          strokeOpacity="0.32"
-          strokeWidth="1.2"
+          fill="#FFFFFF"
+          stroke="#13336E"
+          strokeWidth="1.3"
         />
+
+        {/* Cyan Accent Top Strip (10% accent) */}
+        <rect x="10" y="44" width="314" height="4" fill="#56CFE0" />
 
         {/* Inner Registration Hairline Frame */}
         <rect
@@ -137,7 +136,7 @@ export function TravellingSealArtifact() {
           y="58"
           width="286"
           height="338"
-          stroke="#141C2B"
+          stroke="#13336E"
           strokeOpacity="0.16"
           strokeWidth="0.9"
         />
@@ -146,7 +145,7 @@ export function TravellingSealArtifact() {
         <text
           x="38"
           y="82"
-          fill="#2C4A8F"
+          fill="#13336E"
           fontFamily="var(--font-courier-prime), monospace"
           fontSize="9.5"
           fontWeight="700"
@@ -158,9 +157,10 @@ export function TravellingSealArtifact() {
           x="296"
           y="82"
           textAnchor="end"
-          fill="#4A5364"
+          fill="#0E8FA3"
           fontFamily="var(--font-courier-prime), monospace"
           fontSize="9"
+          fontWeight="700"
           letterSpacing="1"
         >
           NO. 0041
@@ -170,8 +170,8 @@ export function TravellingSealArtifact() {
           y1="92"
           x2="296"
           y2="92"
-          stroke="#141C2B"
-          strokeOpacity="0.2"
+          stroke="#13336E"
+          strokeOpacity="0.18"
           strokeWidth="1"
         />
 
@@ -179,20 +179,20 @@ export function TravellingSealArtifact() {
         <text
           x="38"
           y="122"
-          fill="#141C2B"
+          fill="#13336E"
           fontFamily="var(--font-newsreader), Georgia, serif"
           fontSize="21"
-          fontWeight="500"
+          fontWeight="600"
         >
           Dossier EVD-2026
         </text>
         <text
           x="38"
           y="141"
-          fill="#2C4A8F"
+          fill="#0E8FA3"
           fontFamily="var(--font-sans), sans-serif"
           fontSize="13"
-          fontWeight="500"
+          fontWeight="600"
         >
           Enkripsi AES-256 · Aman &amp; Terjaga
         </text>
@@ -201,61 +201,29 @@ export function TravellingSealArtifact() {
         <g transform="translate(167, 232)">
           <circle
             r="64"
-            stroke="#2C4A8F"
-            strokeWidth="1.2"
+            stroke="#56CFE0"
+            strokeWidth="1.6"
             strokeDasharray="3 3"
           />
           <circle
             r="54"
-            stroke="#141C2B"
-            strokeOpacity="0.35"
+            stroke="#13336E"
+            strokeOpacity="0.32"
             strokeWidth="0.9"
           />
-          <circle r="44" stroke="#2C4A8F" strokeWidth="1.4" />
+          <circle r="44" fill="#F3F8FC" stroke="#13336E" strokeWidth="1.5" />
           {/* Crosshairs */}
-          <line
-            x1="-72"
-            y1="0"
-            x2="-56"
-            y2="0"
-            stroke="#141C2B"
-            strokeOpacity="0.35"
-            strokeWidth="1"
-          />
-          <line
-            x1="56"
-            y1="0"
-            x2="72"
-            y2="0"
-            stroke="#141C2B"
-            strokeOpacity="0.35"
-            strokeWidth="1"
-          />
-          <line
-            x1="0"
-            y1="-72"
-            x2="0"
-            y2="-56"
-            stroke="#141C2B"
-            strokeOpacity="0.35"
-            strokeWidth="1"
-          />
-          <line
-            x1="0"
-            y1="56"
-            x2="0"
-            y2="72"
-            stroke="#141C2B"
-            strokeOpacity="0.35"
-            strokeWidth="1"
-          />
+          <line x1="-72" y1="0" x2="-56" y2="0" stroke="#13336E" strokeOpacity="0.35" strokeWidth="1" />
+          <line x1="56" y1="0" x2="72" y2="0" stroke="#13336E" strokeOpacity="0.35" strokeWidth="1" />
+          <line x1="0" y1="-72" x2="0" y2="-56" stroke="#13336E" strokeOpacity="0.35" strokeWidth="1" />
+          <line x1="0" y1="56" x2="0" y2="72" stroke="#13336E" strokeOpacity="0.35" strokeWidth="1" />
 
           {/* Seal Center Emblem */}
           <text
             x="0"
             y="-10"
             textAnchor="middle"
-            fill="#2C4A8F"
+            fill="#0E8FA3"
             fontFamily="var(--font-courier-prime), monospace"
             fontSize="9"
             fontWeight="700"
@@ -267,7 +235,7 @@ export function TravellingSealArtifact() {
             x="0"
             y="8"
             textAnchor="middle"
-            fill="#141C2B"
+            fill="#13336E"
             fontFamily="var(--font-newsreader), Georgia, serif"
             fontSize="16"
             fontWeight="600"
@@ -278,7 +246,7 @@ export function TravellingSealArtifact() {
             x="0"
             y="24"
             textAnchor="middle"
-            fill="#4A5364"
+            fill="#354F7D"
             fontFamily="var(--font-courier-prime), monospace"
             fontSize="8"
             letterSpacing="1.2"
@@ -293,14 +261,14 @@ export function TravellingSealArtifact() {
           y1="322"
           x2="296"
           y2="322"
-          stroke="#141C2B"
-          strokeOpacity="0.18"
+          stroke="#13336E"
+          strokeOpacity="0.16"
           strokeWidth="1"
         />
         <text
           x="38"
           y="339"
-          fill="#767E8C"
+          fill="#647BA3"
           fontFamily="var(--font-courier-prime), monospace"
           fontSize="8"
           letterSpacing="1"
@@ -310,7 +278,7 @@ export function TravellingSealArtifact() {
         <text
           x="38"
           y="355"
-          fill="#141C2B"
+          fill="#13336E"
           fontFamily="var(--font-courier-prime), monospace"
           fontSize="8.5"
           letterSpacing="0.5"
@@ -320,9 +288,10 @@ export function TravellingSealArtifact() {
         <text
           x="38"
           y="370"
-          fill="#2C4A8F"
+          fill="#0E8FA3"
           fontFamily="var(--font-courier-prime), monospace"
           fontSize="8.5"
+          fontWeight="700"
           letterSpacing="0.5"
         >
           a3bf4f1b2b0b822cd15d6c15b0f00a08
@@ -332,8 +301,8 @@ export function TravellingSealArtifact() {
           y1="382"
           x2="296"
           y2="382"
-          stroke="#141C2B"
-          strokeOpacity="0.18"
+          stroke="#13336E"
+          strokeOpacity="0.16"
           strokeWidth="1"
         />
       </svg>

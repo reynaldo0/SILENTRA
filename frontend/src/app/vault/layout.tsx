@@ -69,13 +69,13 @@ export default function VaultLayout({ children }: { children: ReactNode }) {
   if (!isAuthorizedSurvivor) {
     return (
       <div className="flex min-h-screen flex-col bg-[var(--paper)] text-[var(--ink)]">
-        <header className="border-b border-[var(--hairline)] bg-[#EFE9DD]/90 backdrop-blur-[12px]">
+        <header className="border-b border-[var(--hairline)] bg-white/92 backdrop-blur-[12px]">
           <div className="mx-auto flex h-[58px] max-w-5xl items-center justify-between px-4 sm:px-6">
             <Link
               href="/"
-              className="font-serif text-[19px] font-medium tracking-[-0.01em] text-[var(--ink)]"
+              className="font-serif text-[19px] font-semibold tracking-[-0.01em] text-[var(--ink)]"
             >
-              SamarSafe<span className="text-[var(--ink-blue)]">.</span>
+              SamarSafe<span className="text-[var(--cyan)]">.</span>
             </Link>
             <QuickExitButton compact />
           </div>
@@ -128,14 +128,14 @@ export default function VaultLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-[var(--vault-bg)] text-[var(--vault-ink)]">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[var(--hairline)] bg-[#EFE9DD]/90 backdrop-blur-[12px]">
+      <header className="sticky top-0 z-30 border-b border-[var(--hairline)] bg-white/92 backdrop-blur-[12px]">
         <div className="mx-auto flex h-[58px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-4">
             <Link
               href="/vault"
-              className="font-serif text-[19px] font-medium tracking-[-0.02em] text-[var(--ink)]"
+              className="font-serif text-[19px] font-semibold tracking-[-0.02em] text-[var(--ink)]"
             >
-              SamarSafe<span className="text-[var(--ink-blue)]">.</span>
+              SamarSafe<span className="text-[var(--cyan)]">.</span>
             </Link>
 
             <span className="hidden items-center gap-2 border border-[var(--ink-blue)]/35 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--ink-blue)] md:inline-flex">

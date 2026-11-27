@@ -1,55 +1,58 @@
 @import "tailwindcss";
 
 :root {
-  /* Archival Stationery & Forensic Instrument Master Tokens */
-  --paper: #EFE9DD;
-  --paper-deep: #E5DED0;
-  --paper-sheet: #F6F2E9;
-  --ink: #141C2B;
-  --ink-secondary: #4A5364;
-  --ink-muted: #767E8C;
-  --ink-blue: #2C4A8F;
-  --hairline: rgba(20, 28, 43, 0.16);
-  --hairline-strong: rgba(20, 28, 43, 0.34);
+  /* 60-30-10 Master Palette: 60% White · 30% Navy (#13336E) · 10% Cyan (#56CFE0) */
+  --paper: #FFFFFF;
+  --paper-deep: #F3F8FC;
+  --paper-sheet: #FFFFFF;
+  --ink: #13336E;
+  --ink-secondary: #354F7D;
+  --ink-muted: #647BA3;
+  --ink-blue: #13336E;
+  --cyan: #56CFE0;
+  --cyan-ink: #0E8FA3;
+  --cyan-soft: #EBF9FC;
+  --hairline: rgba(19, 51, 110, 0.14);
+  --hairline-strong: rgba(19, 51, 110, 0.32);
 
-  /* Semantic Status (Editorial, Muted, Zero-Glow) */
+  /* Semantic Status (Emergency & Verification) */
   --danger-crimson: #991B1B;
   --danger-crimson-dark: #7F1D1D;
-  --danger-tint: #F5E6E4;
-  --verified-ink: #1B5E3A;
-  --verified-tint: #E5EFE8;
-  --warning-ink: #8C4A0B;
-  --warning-tint: #F4ECE0;
+  --danger-tint: #FEF2F2;
+  --verified-ink: #0E7A6D;
+  --verified-tint: #ECFAF8;
+  --warning-ink: #9A5B13;
+  --warning-tint: #FEF7EC;
 
   /* Compatibility aliases across Vault & Mitra routes */
   --bg-alabaster: var(--paper);
   --bg-mist-sage: var(--paper-deep);
-  --bg-seafoam-tint: var(--paper-deep);
+  --bg-seafoam-tint: var(--cyan-soft);
   --surface-paper: var(--paper-sheet);
   --ink-primary: var(--ink);
-  --accent-teal: var(--ink-blue);
-  --accent-teal-dark: var(--ink);
-  --accent-terracotta: var(--ink-blue);
+  --accent-teal: var(--ink);
+  --accent-teal-dark: #0D2552;
+  --accent-terracotta: var(--cyan-ink);
 
-  /* Stealth Mode: SakuHarian & DapurHarian (Warm Neutral Ledger) */
-  --stealth-bg: #EFE9DD;
-  --stealth-surface: #F7F3EA;
-  --stealth-ink: #141C2B;
-  --stealth-muted: #57534E;
-  --stealth-border: rgba(20, 28, 43, 0.16);
-  --stealth-accent: #7C3E1D;
-  --stealth-accent-hover: #5E2E14;
-  --stealth-tag-bg: #E5DED0;
+  /* Stealth Mode: SakuHarian (Clean Neutral Ledger — tetap netral & tidak mencurigakan) */
+  --stealth-bg: #F8FAFC;
+  --stealth-surface: #FFFFFF;
+  --stealth-ink: #1E293B;
+  --stealth-muted: #64748B;
+  --stealth-border: rgba(30, 41, 59, 0.14);
+  --stealth-accent: #13336E;
+  --stealth-accent-hover: #0D2552;
+  --stealth-tag-bg: #F1F5F9;
 
   /* Vault Mode: SamarSafe */
-  --vault-bg: var(--paper);
-  --vault-surface: var(--paper-sheet);
+  --vault-bg: var(--paper-deep);
+  --vault-surface: var(--paper);
   --vault-ink: var(--ink);
   --vault-muted: var(--ink-secondary);
   --vault-border: var(--hairline);
   --vault-primary: var(--ink);
-  --vault-primary-hover: #222D42;
-  --vault-primary-soft: var(--paper-deep);
+  --vault-primary-hover: #0D2552;
+  --vault-primary-soft: var(--cyan-soft);
   --vault-verified: var(--verified-ink);
   --vault-verified-soft: var(--verified-tint);
   --vault-warning: var(--warning-ink);
@@ -58,7 +61,7 @@
   --vault-danger-hover: var(--danger-crimson-dark);
   --vault-danger-soft: var(--danger-tint);
 
-  /* Strict Editorial Geometry: Zero Border-Radius, Zero Shadows */
+  /* Strict Editorial Geometry: Zero Border-Radius, Zero Slop */
   --radius-sm: 0px;
   --radius-md: 0px;
   --radius-lg: 0px;
@@ -94,16 +97,15 @@ body {
 }
 
 ::selection {
-  background-color: var(--ink);
-  color: var(--paper);
+  background-color: var(--cyan);
+  color: var(--ink);
 }
 
 *:focus-visible {
-  outline: 2px solid var(--ink-blue);
+  outline: 2px solid var(--cyan);
   outline-offset: 2px;
 }
 
-/* Typewriter / archival label utility */
 .type-label {
   font-family: var(--font-mono);
   font-size: 11px;

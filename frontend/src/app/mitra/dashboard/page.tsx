@@ -501,14 +501,14 @@ export default function MitraDashboardPage() {
 
   return (
     <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
-      <header className="sticky top-0 z-30 border-b border-[var(--hairline)] bg-[#EFE9DD]/90 backdrop-blur-[12px]">
+      <header className="sticky top-0 z-30 border-b border-[var(--hairline)] bg-white/92 backdrop-blur-[12px]">
         <div className="mx-auto flex h-[58px] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-4">
             <Link
               href="/"
-              className="font-serif text-[19px] font-medium tracking-[-0.01em] text-[var(--ink)]"
+              className="font-serif text-[19px] font-semibold tracking-[-0.01em] text-[var(--ink)]"
             >
-              SamarSafe<span className="text-[var(--ink-blue)]">.</span>
+              SamarSafe<span className="text-[var(--cyan)]">.</span>
             </Link>
             <div className="hidden border-l border-[var(--hairline)] pl-4 sm:block">
               <p className="text-xs font-semibold text-[var(--ink)]">
