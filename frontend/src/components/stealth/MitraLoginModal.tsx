@@ -48,7 +48,7 @@ export function MitraLoginModal({ isOpen, onClose }: MitraLoginModalProps) {
     }
 
     onClose();
-    router.push("/mitra/dashboard");
+    router.replace("/mitra/dashboard");
   };
 
   return (

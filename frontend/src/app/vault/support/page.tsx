@@ -97,7 +97,7 @@ export default function VaultSupportPage() {
           "Mohon bantuan pendampingan dan konsultasi awal terkait bukti yang dibagikan.",
       });
       setTargetOrg(null);
-      router.push("/vault/cases");
+      router.replace("/vault/cases");
     } finally {
       setIsSubmitting(false);
     }

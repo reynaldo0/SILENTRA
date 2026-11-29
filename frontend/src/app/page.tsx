@@ -94,7 +94,7 @@ export default function SilentraLandingPage() {
 
   const handleOpenSurvivorVault = () => {
     if (session.isAuthenticated && session.role === "SURVIVOR") {
-      router.push("/vault");
+      router.replace("/vault");
       return;
     }
     setIsUnlockOpen(true);
@@ -105,7 +105,7 @@ export default function SilentraLandingPage() {
       session.isAuthenticated &&
       (session.role === "CASE_WORKER" || session.role === "SYSTEM_ADMIN")
     ) {
-      router.push("/mitra/dashboard");
+      router.replace("/mitra/dashboard");
       return;
     }
     setIsMitraLoginOpen(true);
@@ -473,6 +473,7 @@ export default function SilentraLandingPage() {
 
                 <Link
                   href="/verify"
+                  replace
                   className="group flex flex-col justify-between p-6 text-left transition-colors hover:bg-[var(--paper-deep)]"
                 >
                   <div>

@@ -96,7 +96,7 @@ export function SecretUnlockModal({
       return;
     }
     onClose();
-    router.push("/vault");
+    router.replace("/vault");
   };
 
   const handleRegisterSubmit = async (values: RegisterFormValues) => {
@@ -120,7 +120,7 @@ export function SecretUnlockModal({
     }
 
     onClose();
-    router.push("/vault");
+    router.replace("/vault");
   };
 
   return (
@@ -152,7 +152,7 @@ export function SecretUnlockModal({
               variant="vault-primary"
               onClick={() => {
                 onClose();
-                router.push("/vault");
+                router.replace("/vault");
               }}
             >
               Saya Sudah Mencatat — Masuk Brankas

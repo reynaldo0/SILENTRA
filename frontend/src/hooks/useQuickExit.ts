@@ -7,6 +7,31 @@ import { useVaultAuth } from "@/hooks/useVaultAuth";
 const DOUBLE_ESC_WINDOW_MS = 600;
 const SAFE_REDIRECT_URL = "https://www.google.com";
 
+function paintInstantWhiteCurtain(): void {
+  if (typeof document === "undefined") return;
+  try {
+    document.title = "Google";
+
+    // Hapus favicon SILENTRA agar thumbnail tab / Recent Apps HP tidak menyimpan logo
+    const icons = document.querySelectorAll<HTMLLinkElement>(
+      'link[rel*="icon"]',
+    );
+    icons.forEach((icon) => {
+      icon.href = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
+    });
+
+    // Tutup layar seketika dengan kanvas putih penuh sebelum redirect selesai
+    const curtain = document.createElement("div");
+    curtain.setAttribute("aria-hidden", "true");
+    curtain.style.cssText =
+      "position:fixed;inset:0;z-index:2147483647;background:#ffffff;";
+    document.body.innerHTML = "";
+    document.body.appendChild(curtain);
+  } catch {
+    // Abaikan jika DOM sudah dibersihkan
+  }
+}
+
 function clearAllAccessibleBrowserTraces(): void {
   if (typeof window === "undefined") return;
 
@@ -30,6 +55,7 @@ function clearAllAccessibleBrowserTraces(): void {
         const name = raw.split("=")[0]?.trim();
         if (name) {
           document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+          document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT;`;
         }
       }
     }
@@ -37,7 +63,7 @@ function clearAllAccessibleBrowserTraces(): void {
     // Abaikan
   }
 
-  // 3. Hapus Cache Storage & IndexedDB lokal (non-blocking)
+  // 3. Hapus Cache Storage, IndexedDB lokal, dan Service Worker (non-blocking)
   try {
     if ("caches" in window) {
       void window.caches
@@ -48,7 +74,10 @@ function clearAllAccessibleBrowserTraces(): void {
     // Abaikan
   }
   try {
-    if ("indexedDB" in window && typeof window.indexedDB.databases === "function") {
+    if (
+      "indexedDB" in window &&
+      typeof window.indexedDB.databases === "function"
+    ) {
       void window.indexedDB.databases().then((dbs) => {
         dbs.forEach((db) => {
           if (db.name) {
@@ -60,10 +89,18 @@ function clearAllAccessibleBrowserTraces(): void {
   } catch {
     // Abaikan
   }
-
-  // 4. Timpa judul tab & path histori aktif sebelum redirect keluar
   try {
-    document.title = "Google";
+    if ("serviceWorker" in navigator) {
+      void navigator.serviceWorker
+        .getRegistrations()
+        .then((regs) => Promise.all(regs.map((r) => r.unregister())));
+    }
+  } catch {
+    // Abaikan
+  }
+
+  // 4. Timpa entri histori tab aktif agar path SILENTRA hilang sebelum redirect keluar
+  try {
     window.history.replaceState(null, "", "/");
   } catch {
     // Abaikan
@@ -80,10 +117,13 @@ export function useQuickExit() {
     wipeSession();
     deactivateCamouflage();
 
-    // 2. Bersihkan seluruh jejak penyimpanan, cache, cookie, dan timpa entri histori tab aktif
+    // 2. Kosongkan tampilan & favicon seketika agar screenshot Recent Apps HP bersih
+    paintInstantWhiteCurtain();
+
+    // 3. Bersihkan seluruh jejak penyimpanan, cache, cookie, dan timpa entri histori tab aktif
     clearAllAccessibleBrowserTraces();
 
-    // 3. Ganti halaman aktif ke Google agar tombol Back Chrome tidak bisa kembali ke SamarSafe
+    // 4. Ganti entri tunggal tab aktif langsung ke Google agar tombol Back HP tidak bisa kembali ke SILENTRA
     if (typeof window !== "undefined") {
       window.location.replace(SAFE_REDIRECT_URL);
     }

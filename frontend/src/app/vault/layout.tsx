@@ -104,6 +104,7 @@ export default function VaultLayout({ children }: { children: ReactNode }) {
 
               <Link
                 href="/"
+                replace
                 className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 border border-[var(--hairline-strong)] px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ink)] hover:border-[var(--ink-blue)] hover:text-[var(--ink-blue)]"
               >
                 <BackIcon className="h-3.5 w-3.5" strokeWidth={ICON_STROKE_WIDTH} />
@@ -188,6 +189,7 @@ export default function VaultLayout({ children }: { children: ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
+                replace
                 className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] px-3 text-xs font-medium transition-colors ${
                   isActive
                     ? "bg-[var(--vault-primary-soft)] text-[var(--vault-primary)]"
@@ -222,6 +224,7 @@ export default function VaultLayout({ children }: { children: ReactNode }) {
                     <Link
                       key={item.href}
                       href={item.href}
+                      replace
                       className={`flex min-h-[42px] items-center gap-3 rounded-[var(--radius-sm)] px-3 text-sm font-medium transition-colors ${
                         isActive
                           ? "bg-[var(--vault-primary-soft)] text-[var(--vault-primary)]"

@@ -114,7 +114,7 @@ export default function GuidedReportCenterPage() {
       anchor.remove();
       URL.revokeObjectURL(url);
     } catch {
-      router.push("/vault/dossier");
+      router.replace("/vault/dossier");
     } finally {
       setIsExportingPdf(false);
     }

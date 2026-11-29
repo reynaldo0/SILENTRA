@@ -16,6 +16,7 @@ export function SilentraBrand({
   return (
     <Link
       href={href}
+      replace
       className="inline-flex items-center gap-2.5 focus-visible:outline-none"
     >
       <Image

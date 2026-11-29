@@ -36,7 +36,7 @@ export default function MitraLoginPage() {
       return;
     }
 
-    router.push("/mitra/dashboard");
+    router.replace("/mitra/dashboard");
   };
 
   return (
