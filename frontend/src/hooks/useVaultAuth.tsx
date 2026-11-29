@@ -286,12 +286,13 @@ export function VaultAuthProvider({ children }: { children: ReactNode }) {
           return { ok: true, role: "CASE_WORKER" };
         }
         if (
-          cleanEmail === "admin@samarsafe.id" &&
+          (cleanEmail === "admin@silentra.id" ||
+            cleanEmail === "admin@samarsafe.id") &&
           cleanPassword === "AdminAman2026!"
         ) {
           setSession({
             isAuthenticated: true,
-            alias: "Supervisor SamarSafe",
+            alias: "Supervisor SILENTRA",
             role: "SYSTEM_ADMIN",
             partnerOrgId: null,
             partnerOrgName: null,

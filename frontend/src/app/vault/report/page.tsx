@@ -23,7 +23,7 @@ const TRIAGE_CATEGORIES: ReadonlyArray<TriageCategory> = [
 ];
 
 const PPA_CHECKLIST = [
-  "Bawa dokumen PDF Legal-Ready Dossier SamarSafe (cetak atau simpan di flashdisk aman).",
+  "Bawa dokumen PDF Legal-Ready Dossier SILENTRA (cetak atau simpan di flashdisk aman).",
   "Simpan salinan file bukti asli (tanpa dikompresi ulang) agar kode SHA-256 tetap identik di /verify.",
   "Catat identitas saksi (jika ada) dan hasil pemeriksaan medis/visum awal bila terjadi kekerasan fisik.",
   "Ajak orang tepercaya atau pendamping dari LBH/UPTD PPA saat membuat laporan resmi ke Unit PPA Kepolisian.",
@@ -108,7 +108,7 @@ export default function GuidedReportCenterPage() {
       const url = URL.createObjectURL(pdfBlob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `SamarSafe_Paket_Lapor_${new Date().toISOString().slice(0, 10)}.pdf`;
+      anchor.download = `SILENTRA_Paket_Lapor_${new Date().toISOString().slice(0, 10)}.pdf`;
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();

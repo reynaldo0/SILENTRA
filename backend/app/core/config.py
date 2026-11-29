@@ -12,7 +12,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "SamarSafe API"
+    app_name: str = "SILENTRA API"
     app_env: str = "development"
     database_url: str = "sqlite+aiosqlite:///./samarsafe_local.db"
 

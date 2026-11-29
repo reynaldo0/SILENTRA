@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { SilentraBrand } from "@/components/ui/SilentraBrand";
 import { QuickExitButton } from "@/components/vault/QuickExitButton";
 import { useVaultData } from "@/hooks/useVaultData";
 import { apiRequest } from "@/lib/api-client";
@@ -106,12 +107,7 @@ export default function PublicVerifyPage() {
       <header className="sticky top-0 z-30 border-b border-[var(--hairline)] bg-white/92 backdrop-blur-[12px]">
         <div className="mx-auto flex h-[58px] max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-4">
-            <Link
-              href="/"
-              className="font-serif text-[19px] font-semibold tracking-[-0.02em] text-[var(--ink)]"
-            >
-              SamarSafe<span className="text-[var(--cyan)]">.</span>
-            </Link>
+            <SilentraBrand href="/" />
             <span className="hidden font-mono text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--ink-muted)] sm:inline">
               PORTAL VERIFIKASI PUBLIK SHA-256
             </span>

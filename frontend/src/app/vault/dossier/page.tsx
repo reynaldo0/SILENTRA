@@ -66,7 +66,7 @@ export default function VaultDossierPage() {
       const url = URL.createObjectURL(pdfBlob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `SamarSafe_Dossier_${new Date().toISOString().slice(0, 10)}.pdf`;
+      anchor.download = `SILENTRA_Dossier_${new Date().toISOString().slice(0, 10)}.pdf`;
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
@@ -210,7 +210,7 @@ export default function VaultDossierPage() {
             </span>
           </div>
           <h2 className="mt-3 text-xl font-semibold text-[var(--vault-ink)]">
-            Berkas Kronologi &amp; Inventaris Bukti Digital SamarSafe
+            Berkas Kronologi &amp; Inventaris Bukti Digital SILENTRA
           </h2>
           <p className="mt-1 text-sm text-[var(--vault-muted)]">
             Identitas Pelapor:{" "}

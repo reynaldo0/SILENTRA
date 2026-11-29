@@ -10,7 +10,7 @@ import type {
 } from "@/types/vault";
 
 export const DEMO_VAULT_PIN = "882910";
-export const DEMO_VAULT_PASSPHRASE = "samarsafe";
+export const DEMO_VAULT_PASSPHRASE = "silentra";
 
 export const RECIPE_CATEGORIES: ReadonlyArray<"Semua" | RecipeCategory> = [
   "Semua",

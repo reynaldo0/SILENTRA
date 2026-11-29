@@ -19,7 +19,7 @@ interface StealthModeContextValue {
 const StealthModeContext = createContext<StealthModeContextValue | null>(null);
 
 const DEFAULT_TITLE =
-  "SamarSafe — Brankas Bukti Digital & Pusat Pelaporan Aman";
+  "SILENTRA — Brankas Bukti Digital & Pusat Pelaporan Aman";
 const CAMOUFLAGE_TITLE =
   "SakuHarian — Catatan Pengeluaran & Anggaran Harian";
 

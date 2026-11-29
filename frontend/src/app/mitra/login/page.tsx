@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { SilentraBrand } from "@/components/ui/SilentraBrand";
 import { useVaultAuth } from "@/hooks/useVaultAuth";
 import { AppIcons, ICON_STROKE_WIDTH } from "@/lib/icon-map";
 
@@ -43,12 +44,7 @@ export default function MitraLoginPage() {
       <header className="border-b border-[var(--hairline)] bg-white/92 backdrop-blur-[12px]">
         <div className="mx-auto flex h-[58px] max-w-5xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-4">
-            <Link
-              href="/"
-              className="font-serif text-[19px] font-semibold tracking-[-0.01em] text-[var(--ink)]"
-            >
-              SamarSafe<span className="text-[var(--cyan)]">.</span>
-            </Link>
+            <SilentraBrand href="/" />
             <span className="hidden font-mono text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--ink-muted)] sm:inline">
               PORTAL LEMBAGA PENDAMPING
             </span>
@@ -147,7 +143,7 @@ export default function MitraLoginPage() {
                 placeholder={
                   roleTab === "mitra"
                     ? "nama@lembaga.org"
-                    : "admin@samarsafe.id"
+                    : "admin@silentra.id"
                 }
                 className="mt-1.5 min-h-[44px] w-full rounded-none border border-[var(--hairline-strong)] bg-[var(--paper)] px-3.5 text-sm text-[var(--ink)] focus:border-[var(--ink-blue)] focus:outline-none"
               />

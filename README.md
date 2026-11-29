@@ -1,6 +1,6 @@
-# SamarSafe — Brankas Bukti Digital Terenkripsi & Rujukan Pendampingan Aman
+# SILENTRA — Brankas Bukti Digital Terenkripsi & Rujukan Pendampingan Aman
 
-**SamarSafe** adalah platform web **Brankas Bukti Digital Terenkripsi (AES-256 & SHA-256)** dan **Sistem Rujukan Pendampingan Hukum Berbasis Persetujuan** untuk perlindungan penyintas Kekerasan Berbasis Gender (KBG) dan Kekerasan Berbasis Gender Online (KBGO) di Indonesia — dikembangkan untuk **SEVENT X (SDG 5: Gender Equality)** menggunakan **Next.js 15 App Router + TypeScript + Tailwind CSS v4** dan **FastAPI (Python) + SQLAlchemy Async**.
+**SILENTRA** adalah platform web **Brankas Bukti Digital Terenkripsi (AES-256 & SHA-256)** dan **Sistem Rujukan Pendampingan Hukum Berbasis Persetujuan** untuk perlindungan penyintas Kekerasan Berbasis Gender (KBG) dan Kekerasan Berbasis Gender Online (KBGO) di Indonesia — dikembangkan untuk **SEVENT X (SDG 5: Gender Equality)** menggunakan **Next.js 15 App Router + TypeScript + Tailwind CSS v4** dan **FastAPI (Python) + SQLAlchemy Async**.
 
 ---
 
@@ -57,7 +57,7 @@ Seluruh akun dan data realistis berikut otomatis di-seed oleh backend ([`backend
   - **Email:** `konselor@uptdppa.jatengprov.go.id` | **Kata Sandi:** `MitraAman2026!`
 
 ### 3. Akun Supervisor / Pengelola (`SYSTEM_ADMIN` — Tab **Supervisor** di Modal Portal Mitra atau `/mitra/login`)
-- **Email:** `admin@samarsafe.id` | **Kata Sandi:** `AdminAman2026!`
+- **Email:** `admin@SILENTRA.id` | **Kata Sandi:** `AdminAman2026!`
 - **Data Tersedia:** Statistik agregat layanan, 5 kode rujukan aktif dengan jumlah penggunaan, serta 6 lembaga mitra (5 terverifikasi + **Yayasan Pulih Jakarta** berstatus *Menunggu Verifikasi*).
 
 ### 4. Pemeriksa Keaslian Publik (`/verify`)
@@ -68,7 +68,7 @@ Seluruh akun dan data realistis berikut otomatis di-seed oleh backend ([`backend
 ## Arsitektur & Struktur Proyek
 
 ```text
-samarsafe/
+SILENTRA/
 ├── backend/                          # FastAPI + SQLAlchemy Async + AES-256/SHA-256 + ReportLab PDF
 │   ├── app/
 │   │   ├── main.py                   # Entry point FastAPI + auto-seed seluruh peran & data realistis
@@ -80,7 +80,7 @@ samarsafe/
 └── frontend/                         # Next.js 15 App Router + TypeScript + Tailwind CSS v4
     └── src/
         ├── app/
-        │   ├── page.tsx              # Beranda editorial SamarSafe + Mode Penyamaran root `/`
+        │   ├── page.tsx              # Beranda editorial SILENTRA + Mode Penyamaran root `/`
         │   ├── vault/                # Brankas Penyintas (terproteksi auth guard ketat)
         │   ├── mitra/                # Login & Dashboard Pendamping Mitra + Supervisor
         │   ├── verify/               # Verifikator Publik SHA-256
@@ -98,9 +98,9 @@ samarsafe/
 ## Menjalankan Secara Lokal
 
 ### 1. Database (SQLite Default atau MySQL Laragon)
-Secara bawaan di `backend/app/core/config.py`, backend dapat langsung berjalan menggunakan SQLite lokal (`samarsafe_local.db`), atau diarahkan ke MySQL/PostgreSQL melalui `DATABASE_URL` di `backend/.env`:
+Secara bawaan di `backend/app/core/config.py`, backend dapat langsung berjalan menggunakan SQLite lokal (`SILENTRA_local.db`), atau diarahkan ke MySQL/PostgreSQL melalui `DATABASE_URL` di `backend/.env`:
 ```sql
-CREATE DATABASE IF NOT EXISTS samarsafe CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS SILENTRA CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
 ### 2. Menjalankan Backend (FastAPI)

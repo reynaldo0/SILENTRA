@@ -14,6 +14,7 @@ import { TravellingSealArtifact } from "@/components/editorial/TravellingSealArt
 import { MitraLoginModal } from "@/components/stealth/MitraLoginModal";
 import { SakuHarianView } from "@/components/stealth/SakuHarianView";
 import { SecretUnlockModal } from "@/components/stealth/SecretUnlockModal";
+import { SilentraBrand } from "@/components/ui/SilentraBrand";
 import { QuickExitButton } from "@/components/vault/QuickExitButton";
 import { useStealthMode } from "@/hooks/useStealthMode";
 import { useVaultAuth } from "@/hooks/useVaultAuth";
@@ -181,12 +182,7 @@ export default function SamarSafeLandingPage() {
       {/* Fixed 58px Translucent 60-30-10 Navigation */}
       <header className="fixed inset-x-0 top-0 z-40 h-[58px] border-b border-[var(--hairline)] bg-white/92 backdrop-blur-[12px]">
         <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
-          <Link
-            href="/"
-            className="font-serif text-[19px] font-semibold tracking-[-0.01em] text-[var(--ink)]"
-          >
-            SamarSafe<span className="text-[var(--cyan)]">.</span>
-          </Link>
+          <SilentraBrand href="/" />
 
           <nav
             aria-label="Navigasi utama"
@@ -556,7 +552,7 @@ export default function SamarSafeLandingPage() {
                     PANEL UJI COBA CEPAT — SEVENT X
                   </p>
                   <h3 className="mt-1.5 font-serif text-2xl font-medium tracking-[-0.01em] text-[var(--ink)] sm:text-3xl">
-                    Coba langsung seluruh fitur SamarSafe
+                    Coba langsung seluruh fitur SILENTRA
                   </h3>
                 </div>
                 <div className="border border-[var(--hairline-strong)] px-3.5 py-2 font-mono text-[11px] font-bold tracking-[0.07em] text-[var(--ink)]">
@@ -719,7 +715,7 @@ export default function SamarSafeLandingPage() {
 
             <div className="flex flex-col gap-2 border-t border-[var(--hairline)] py-5 font-mono text-[11px] tracking-[0.06em] text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
               <p>
-                SAMARSAFE — BRANKAS BUKTI DIGITAL TERENKRIPSI &amp; RUJUKAN
+                SILENTRA — BRANKAS BUKTI DIGITAL TERENKRIPSI &amp; RUJUKAN
                 PENDAMPINGAN AMAN
               </p>
               <p>ENKRIPSI AES-256 · SEGEL SHA-256 · TEKAN ESC 2X KELUAR CEPAT</p>

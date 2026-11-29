@@ -127,7 +127,7 @@ export function MitraLoginModal({ isOpen, onClose }: MitraLoginModalProps) {
             placeholder={
               roleTab === "mitra"
                 ? "nama@lembaga.org"
-                : "admin@samarsafe.id"
+                : "admin@silentra.id"
             }
             className="mt-1.5 w-full rounded-none border border-[var(--hairline-strong)] bg-[var(--paper-sheet)] px-3.5 py-2.5 text-sm text-[var(--ink)] focus:border-[var(--ink-blue)] focus:outline-none"
           />

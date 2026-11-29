@@ -173,7 +173,7 @@ export function CryptographicDemoPanel() {
       {/* Variant Picker Buttons (aria-pressed, 0px radius) */}
       <div
         role="group"
-        aria-label="Pilih tahap perlindungan SamarSafe"
+        aria-label="Pilih tahap perlindungan SILENTRA"
         className="flex flex-wrap gap-2"
       >
         {VARIANTS.map((variant) => {
@@ -204,7 +204,7 @@ export function CryptographicDemoPanel() {
             TAHAP {active.code} — {active.label.toUpperCase()}
           </span>
           <span className="font-mono text-[11px] tracking-[0.06em] text-[var(--ink-muted)]">
-            ALUR PERLINDUNGAN SAMARSAFE
+            ALUR PERLINDUNGAN SILENTRA
           </span>
         </div>
 

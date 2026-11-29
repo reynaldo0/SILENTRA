@@ -9,7 +9,7 @@ interface SpreadWordmarkProps {
 }
 
 export function SpreadWordmark({
-  word = "SAMARSAFE",
+  word = "SILENTRA",
   scrollReactive = false,
   className = "",
 }: SpreadWordmarkProps) {

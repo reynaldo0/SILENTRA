@@ -9,11 +9,15 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "SamarSafe — Brankas Bukti Digital & Pusat Pelaporan Aman",
+    default: "SILENTRA — Brankas Bukti Digital & Pusat Pelaporan Aman",
     template: "%s",
   },
   description:
     "Brankas bukti digital terenkripsi AES-256, segel integritas SHA-256, dan pusat pelaporan terpandu untuk perlindungan penyintas KBG dan KBGO di Indonesia.",
+  icons: {
+    icon: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

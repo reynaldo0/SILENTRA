@@ -198,13 +198,13 @@ async def _seed_initial_data() -> None:
 
         # 4. Akun Supervisor / Administrator (SYSTEM_ADMIN)
         admin_res = await session.execute(
-            select(VaultUser).where(VaultUser.email == "admin@samarsafe.id")
+            select(VaultUser).where(VaultUser.email == "admin@silentra.id")
         )
         if admin_res.scalar_one_or_none() is None:
             session.add(
                 VaultUser(
-                    alias="Supervisor SamarSafe",
-                    email="admin@samarsafe.id",
+                    alias="Supervisor SILENTRA",
+                    email="admin@silentra.id",
                     role="SYSTEM_ADMIN",
                     pin_hash=hash_pin("AdminAman2026!"),
                 )

@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { SecretUnlockModal } from "@/components/stealth/SecretUnlockModal";
+import { SilentraBrand } from "@/components/ui/SilentraBrand";
 import { QuickExitButton } from "@/components/vault/QuickExitButton";
 import { useAutoLock } from "@/hooks/useAutoLock";
 import { useStealthMode } from "@/hooks/useStealthMode";
@@ -71,12 +72,7 @@ export default function VaultLayout({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen flex-col bg-[var(--paper)] text-[var(--ink)]">
         <header className="border-b border-[var(--hairline)] bg-white/92 backdrop-blur-[12px]">
           <div className="mx-auto flex h-[58px] max-w-5xl items-center justify-between px-4 sm:px-6">
-            <Link
-              href="/"
-              className="font-serif text-[19px] font-semibold tracking-[-0.01em] text-[var(--ink)]"
-            >
-              SamarSafe<span className="text-[var(--cyan)]">.</span>
-            </Link>
+            <SilentraBrand href="/" />
             <QuickExitButton compact />
           </div>
         </header>
@@ -131,12 +127,7 @@ export default function VaultLayout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-30 border-b border-[var(--hairline)] bg-white/92 backdrop-blur-[12px]">
         <div className="mx-auto flex h-[58px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-4">
-            <Link
-              href="/vault"
-              className="font-serif text-[19px] font-semibold tracking-[-0.02em] text-[var(--ink)]"
-            >
-              SamarSafe<span className="text-[var(--cyan)]">.</span>
-            </Link>
+            <SilentraBrand href="/vault" />
 
             <span className="hidden items-center gap-2 border border-[var(--ink-blue)]/35 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--ink-blue)] md:inline-flex">
               <LockIcon className="h-3 w-3" strokeWidth={ICON_STROKE_WIDTH} />

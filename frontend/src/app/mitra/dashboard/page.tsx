@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { SilentraBrand } from "@/components/ui/SilentraBrand";
 import { HashBadge } from "@/components/vault/HashBadge";
 import { useVaultAuth } from "@/hooks/useVaultAuth";
 import { apiRequest } from "@/lib/api-client";
@@ -143,7 +144,7 @@ export default function MitraDashboardPage() {
   const [accessCodes, setAccessCodes] = useState<AccessCodeItem[]>([]);
   const [partners, setPartners] = useState<SupportOrganization[]>([]);
   const [newCode, setNewCode] = useState("");
-  const [newIssuer, setNewIssuer] = useState("Supervisor SamarSafe");
+  const [newIssuer, setNewIssuer] = useState("Supervisor SILENTRA");
   const [notice, setNotice] = useState<string | null>(null);
 
   const ExitIcon = AppIcons.quickExit;
@@ -397,7 +398,7 @@ export default function MitraDashboardPage() {
         id: `code-${Date.now().toString(36)}`,
         code: formatted,
         partnerOrgId: null,
-        issuedBy: newIssuer.trim() || "Supervisor SamarSafe",
+        issuedBy: newIssuer.trim() || "Supervisor SILENTRA",
         isActive: true,
         usedCount: 0,
         createdAt: new Date().toISOString(),
@@ -421,7 +422,7 @@ export default function MitraDashboardPage() {
       method: "POST",
       body: JSON.stringify({
         code: formatted,
-        issued_by: newIssuer.trim() || "Supervisor SamarSafe",
+        issued_by: newIssuer.trim() || "Supervisor SILENTRA",
       }),
     });
     setNewCode("");
@@ -504,12 +505,7 @@ export default function MitraDashboardPage() {
       <header className="sticky top-0 z-30 border-b border-[var(--hairline)] bg-white/92 backdrop-blur-[12px]">
         <div className="mx-auto flex h-[58px] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-4">
-            <Link
-              href="/"
-              className="font-serif text-[19px] font-semibold tracking-[-0.01em] text-[var(--ink)]"
-            >
-              SamarSafe<span className="text-[var(--cyan)]">.</span>
-            </Link>
+            <SilentraBrand href="/" />
             <div className="hidden border-l border-[var(--hairline)] pl-4 sm:block">
               <p className="text-xs font-semibold text-[var(--ink)]">
                 {session.role === "SYSTEM_ADMIN"

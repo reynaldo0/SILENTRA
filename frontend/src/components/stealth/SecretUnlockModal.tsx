@@ -127,7 +127,7 @@ export function SecretUnlockModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Akses Ruang Aman SamarSafe"
+      title="Akses Ruang Aman SILENTRA"
       description="Sesi Anda tidak meninggalkan jejak di perangkat dan langsung bersih saat Anda keluar."
     >
       {issuedRecoveryKey ? (
@@ -138,7 +138,7 @@ export function SecretUnlockModal({
               Catat Kode Pemulihan (Ditampilkan 1 Kali)
             </p>
             <p className="mt-1.5">
-              Simpan kode ini di tempat pribadi yang aman. SamarSafe tidak
+              Simpan kode ini di tempat pribadi yang aman. SILENTRA tidak
               meminta email atau nomor HP Anda sehingga kode ini hanya muncul
               sekali saat aktivasi.
             </p>
