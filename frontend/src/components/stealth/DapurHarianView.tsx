@@ -74,8 +74,8 @@ export function DapurHarianView({ onExitCamouflage }: DapurHarianViewProps) {
   const TipIcon = AppIcons.tip;
   const ArrowRightIcon = AppIcons.arrowRight;
   const CloseIcon = AppIcons.close;
-  const BookmarkIcon = AppIcons.evidence;
-  const CheckIcon = AppIcons.verified;
+  const BookmarkIcon = AppIcons.recipeBook;
+  const CheckIcon = AppIcons.copied;
 
   const featuredRecipe = MOCK_RECIPES[1] ?? MOCK_RECIPES[0];
 

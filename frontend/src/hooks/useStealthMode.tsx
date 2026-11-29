@@ -21,7 +21,7 @@ const StealthModeContext = createContext<StealthModeContextValue | null>(null);
 const DEFAULT_TITLE =
   "SILENTRA — Brankas Bukti Digital & Pusat Pelaporan Aman";
 const CAMOUFLAGE_TITLE =
-  "SakuHarian — Catatan Pengeluaran & Anggaran Harian";
+  "DapurHarian — Resep Masakan Rumahan Nusantara";
 
 export function StealthModeProvider({ children }: { children: ReactNode }) {
   // ZERO-TRACE: Hanya hidup di memori React, tidak ditulis ke localStorage/cookie

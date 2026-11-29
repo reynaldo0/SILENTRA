@@ -12,7 +12,7 @@ import { EditorialWaveRibbon } from "@/components/editorial/EditorialWaveRibbon"
 import { SpreadWordmark } from "@/components/editorial/SpreadWordmark";
 import { TravellingSealArtifact } from "@/components/editorial/TravellingSealArtifact";
 import { MitraLoginModal } from "@/components/stealth/MitraLoginModal";
-import { SakuHarianView } from "@/components/stealth/SakuHarianView";
+import { DapurHarianView } from "@/components/stealth/DapurHarianView";
 import { SecretUnlockModal } from "@/components/stealth/SecretUnlockModal";
 import { SilentraBrand } from "@/components/ui/SilentraBrand";
 import { QuickExitButton } from "@/components/vault/QuickExitButton";
@@ -36,7 +36,7 @@ const CORE_STEPS = [
   {
     label: "03 / PENYAMARAN & KELUAR CEPAT",
     description:
-      "Aktifkan layar penyamaran SakuHarian di URL utama (/) bila situasi sekitar tidak aman, atau tekan ESC 2 kali untuk menghapus jejak sesi seketika sambil menjaga bukti tetap aman.",
+      "Aktifkan layar penyamaran resep masakan DapurHarian di URL utama (/) bila situasi sekitar tidak aman, atau tekan ESC 2 kali untuk menghapus jejak sesi seketika sambil menjaga bukti tetap aman.",
     value: "ESC 2X",
   },
   {
@@ -89,7 +89,7 @@ export default function SilentraLandingPage() {
   }, [isCamouflageActive]);
 
   if (isCamouflageActive) {
-    return <SakuHarianView onExitCamouflage={deactivateCamouflage} />;
+    return <DapurHarianView onExitCamouflage={deactivateCamouflage} />;
   }
 
   const handleOpenSurvivorVault = () => {
@@ -428,11 +428,11 @@ export default function SilentraLandingPage() {
                       02 · PENYAMARAN
                     </p>
                     <p className="mt-2.5 font-serif text-xl font-medium text-[var(--ink)]">
-                      Mode SakuHarian
+                      Mode DapurHarian
                     </p>
                     <p className="mt-2 font-sans text-[13px] leading-[1.65] text-[var(--ink-secondary)]">
-                      Layar catatan pengeluaran harian di URL utama. Ketik
-                      882910 di pencarian, atau klik 3x logo SakuHarian di kiri
+                      Layar katalog resep masakan rumahan di URL utama. Ketik
+                      882910 di pencarian, atau klik 3x logo DapurHarian di kiri
                       atas untuk kembali.
                     </p>
                   </div>

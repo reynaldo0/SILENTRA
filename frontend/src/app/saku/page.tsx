@@ -1,15 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { SakuHarianView } from "@/components/stealth/SakuHarianView";
+import { DapurHarianView } from "@/components/stealth/DapurHarianView";
 import { useStealthMode } from "@/hooks/useStealthMode";
 
-export default function SakuHarianPage() {
+export default function StealthFallbackPage() {
   const router = useRouter();
   const { deactivateCamouflage } = useStealthMode();
 
   return (
-    <SakuHarianView
+    <DapurHarianView
       onExitCamouflage={() => {
         deactivateCamouflage();
         router.replace("/");

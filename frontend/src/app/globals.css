@@ -34,15 +34,15 @@
   --accent-teal-dark: #0D2552;
   --accent-terracotta: var(--cyan-ink);
 
-  /* Stealth Mode: SakuHarian (Clean Neutral Ledger — tetap netral & tidak mencurigakan) */
-  --stealth-bg: #F8FAFC;
+  /* Stealth Mode: DapurHarian (Warm Modern Culinary Editorial — 100% netral & meyakinkan) */
+  --stealth-bg: #FAF8F5;
   --stealth-surface: #FFFFFF;
-  --stealth-ink: #1E293B;
-  --stealth-muted: #64748B;
-  --stealth-border: rgba(30, 41, 59, 0.14);
-  --stealth-accent: #13336E;
-  --stealth-accent-hover: #0D2552;
-  --stealth-tag-bg: #F1F5F9;
+  --stealth-ink: #1C1917;
+  --stealth-muted: #6B6560;
+  --stealth-border: rgba(28, 25, 23, 0.13);
+  --stealth-accent: #C2522D;
+  --stealth-accent-hover: #A34121;
+  --stealth-tag-bg: #F4ECE6;
 
   /* Vault Mode: SamarSafe */
   --vault-bg: var(--paper-deep);
