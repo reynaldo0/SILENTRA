@@ -92,6 +92,23 @@ export function VaultAuthProvider({ children }: { children: ReactNode }) {
     registerTokenProvider(() => tokenRef.current);
   }, [session.accessToken]);
 
+  const applyLiveSession = useCallback((data: BackendTokenResponse) => {
+    // Set ref & provider synchronously before setSession so child effects
+    // (e.g. VaultDataProvider) always read the fresh JWT on the very first fetch.
+    tokenRef.current = data.access_token;
+    registerTokenProvider(() => tokenRef.current);
+    setSession({
+      isAuthenticated: true,
+      alias: data.alias,
+      role: data.role,
+      partnerOrgId: data.partner_org_id,
+      partnerOrgName: data.partner_org_name,
+      accessToken: data.access_token,
+      isBackendLive: true,
+      unlockedAt: Date.now(),
+    });
+  }, []);
+
   const unlockWithCredentials = useCallback(
     async (rawAlias: string, rawPin: string): Promise<AuthResult> => {
       const cleanAlias = rawAlias.trim();
@@ -102,16 +119,7 @@ export function VaultAuthProvider({ children }: { children: ReactNode }) {
           method: "POST",
           body: JSON.stringify({ alias: cleanAlias, pin: cleanPin }),
         });
-        setSession({
-          isAuthenticated: true,
-          alias: data.alias,
-          role: data.role,
-          partnerOrgId: data.partner_org_id,
-          partnerOrgName: data.partner_org_name,
-          accessToken: data.access_token,
-          isBackendLive: true,
-          unlockedAt: Date.now(),
-        });
+        applyLiveSession(data);
         return { ok: true, role: data.role };
       } catch (err) {
         if (isApiError(err)) {
@@ -143,7 +151,7 @@ export function VaultAuthProvider({ children }: { children: ReactNode }) {
         return { ok: true, role: "SURVIVOR" };
       }
     },
-    [localAccounts],
+    [applyLiveSession, localAccounts],
   );
 
   const registerVault = useCallback(
@@ -165,16 +173,7 @@ export function VaultAuthProvider({ children }: { children: ReactNode }) {
             pin: cleanPin,
           }),
         });
-        setSession({
-          isAuthenticated: true,
-          alias: data.alias,
-          role: data.role,
-          partnerOrgId: null,
-          partnerOrgName: null,
-          accessToken: data.access_token,
-          isBackendLive: true,
-          unlockedAt: Date.now(),
-        });
+        applyLiveSession(data);
         return {
           ok: true,
           role: data.role,
@@ -205,7 +204,7 @@ export function VaultAuthProvider({ children }: { children: ReactNode }) {
         return { ok: true, role: "SURVIVOR", recoveryKey };
       }
     },
-    [],
+    [applyLiveSession],
   );
 
   const staffLogin = useCallback(
@@ -221,16 +220,7 @@ export function VaultAuthProvider({ children }: { children: ReactNode }) {
             body: JSON.stringify({ email: cleanEmail, password: cleanPassword }),
           },
         );
-        setSession({
-          isAuthenticated: true,
-          alias: data.alias,
-          role: data.role,
-          partnerOrgId: data.partner_org_id,
-          partnerOrgName: data.partner_org_name,
-          accessToken: data.access_token,
-          isBackendLive: true,
-          unlockedAt: Date.now(),
-        });
+        applyLiveSession(data);
         return { ok: true, role: data.role };
       } catch (err) {
         if (isApiError(err)) {
@@ -308,7 +298,7 @@ export function VaultAuthProvider({ children }: { children: ReactNode }) {
         };
       }
     },
-    [],
+    [applyLiveSession],
   );
 
   const wipeSession = useCallback(() => {

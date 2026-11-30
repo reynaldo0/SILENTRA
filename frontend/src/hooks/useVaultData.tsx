@@ -231,11 +231,23 @@ export function VaultDataProvider({ children }: { children: ReactNode }) {
 
   // Sinkronisasi data brankas dari MySQL FastAPI saat SURVIVOR login live
   useEffect(() => {
-    if (!session.isAuthenticated || !session.isBackendLive || session.role !== "SURVIVOR") {
+    if (!session.isAuthenticated) {
+      setEvidences(MOCK_EVIDENCES);
+      setChronology(MOCK_CHRONOLOGY);
+      setHandoffs(MOCK_HANDOFFS);
+      return;
+    }
+
+    if (!session.isBackendLive || session.role !== "SURVIVOR") {
       return;
     }
 
     let active = true;
+    // Kosongkan data mock agar akun baru tidak menampilkan data dummy sebelum fetch selesai
+    setEvidences([]);
+    setChronology([]);
+    setHandoffs([]);
+
     Promise.all([
       apiRequest<BackendEvidenceDto[]>("/evidence"),
       apiRequest<BackendChronologyDto[]>("/chronology"),
@@ -248,13 +260,13 @@ export function VaultDataProvider({ children }: { children: ReactNode }) {
         setHandoffs(handoffRows.map(mapHandoff));
       })
       .catch(() => {
-        // Pertahankan state in-memory jika terjadi gangguan jaringan
+        // Pertahankan state kosong jika terjadi gangguan jaringan pada sesi live
       });
 
     return () => {
       active = false;
     };
-  }, [session.isAuthenticated, session.isBackendLive, session.role]);
+  }, [session.isAuthenticated, session.isBackendLive, session.role, session.accessToken]);
 
   const addEvidence = useCallback(
     async (input: NewEvidenceInput): Promise<EvidenceItem> => {

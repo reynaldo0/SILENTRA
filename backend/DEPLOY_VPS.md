@@ -66,12 +66,12 @@ Respons sehat:
 
 ## 4. (Direkomendasikan) Reverse Proxy HTTPS dengan Nginx
 
-Jika menggunakan domain khusus API (mis. `api.silentra.id`), set `API_BIND_HOST=127.0.0.1` di `backend/.env`, lalu gunakan konfigurasi Nginx berikut:
+Untuk domain API `silentra.sibiru.my.id`, set `API_BIND_HOST=127.0.0.1` di `backend/.env` (opsional, agar port 8011 tidak terekspos langsung), lalu gunakan konfigurasi Nginx berikut (`/etc/nginx/sites-available/silentra.sibiru.my.id`):
 
 ```nginx
 server {
     listen 80;
-    server_name api.silentra.id;
+    server_name silentra.sibiru.my.id;
 
     # Izinkan unggah bukti hingga 25 MB
     client_max_body_size 25M;
@@ -88,9 +88,11 @@ server {
 }
 ```
 
-Lalu aktifkan HTTPS dengan Certbot:
+Lalu aktifkan site & HTTPS dengan Certbot:
 ```bash
-sudo certbot --nginx -d api.silentra.id
+sudo ln -s /etc/nginx/sites-available/silentra.sibiru.my.id /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d silentra.sibiru.my.id
 ```
 
 ---
