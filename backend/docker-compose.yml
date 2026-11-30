@@ -1,0 +1,74 @@
+name: silentra-backend
+
+services:
+  db:
+    image: mysql:8.4
+    container_name: silentra-db
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-silentra}
+      MYSQL_USER: ${MYSQL_USER:-silentra}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD wajib diisi di .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD wajib diisi di .env}
+      TZ: UTC
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - silentra_net
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: silentra-api:latest
+    container_name: silentra-api
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    env_file:
+      - .env
+    environment:
+      PORT: "8011"
+      UVICORN_WORKERS: ${UVICORN_WORKERS:-2}
+      ENCRYPTED_STORAGE_DIR: /app/encrypted_storage
+      SKIP_STARTUP_INIT: "true"
+    ports:
+      - "${API_BIND_HOST:-0.0.0.0}:${API_PORT:-8011}:8011"
+    volumes:
+      - encrypted_storage:/app/encrypted_storage
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - silentra_net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  mysql_data:
+    name: silentra_mysql_data
+  encrypted_storage:
+    name: silentra_encrypted_storage
+
+networks:
+  silentra_net:
+    name: silentra_net
+    driver: bridge

@@ -4,9 +4,11 @@ from datetime import UTC, datetime
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from sqlalchemy import select
+from sqlalchemy import select, text
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
@@ -495,11 +497,21 @@ async def _seed_initial_data() -> None:
         await session.commit()
 
 
-@asynccontextmanager
-async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
+async def initialize_database() -> None:
+    """Membuat tabel ORM dan menjalankan seed data awal secara idempoten."""
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-    await _seed_initial_data()
+    if get_settings().seed_demo_data:
+        await _seed_initial_data()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
+    runtime_settings = get_settings()
+    runtime_settings.validate_runtime_security()
+    _ = runtime_settings.storage_path
+    if not runtime_settings.skip_startup_init:
+        await initialize_database()
     yield
 
 
@@ -510,6 +522,9 @@ app = FastAPI(
     version="2.0.0",
     description="Zero-Trace Encrypted Evidence Vault & Consent-Based Legal Support Router API (SEVENT X)",
     lifespan=lifespan,
+    docs_url="/docs" if settings.enable_docs else None,
+    redoc_url="/redoc" if settings.enable_docs else None,
+    openapi_url="/openapi.json" if settings.enable_docs else None,
 )
 
 app.state.limiter = limiter
@@ -523,9 +538,63 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 
+
+class SecurityHeadersMiddleware:
+    """Pure ASGI middleware to attach zero-trace security headers without BaseHTTPMiddleware overhead."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_headers(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = list(message.get("headers", []))
+                existing = {k.lower() for k, _ in headers}
+                defaults = [
+                    (b"x-content-type-options", b"nosniff"),
+                    (b"x-frame-options", b"DENY"),
+                    (b"referrer-policy", b"no-referrer"),
+                    (b"cache-control", b"no-store"),
+                ]
+                for key, val in defaults:
+                    if key not in existing:
+                        headers.append((key, val))
+                message["headers"] = headers
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)
+
+
+app.add_middleware(SecurityHeadersMiddleware)
+
+
 app.include_router(api_router, prefix="/api/v1")
 
 
 @app.get("/health", tags=["Health"])
-async def health_check() -> dict[str, str]:
-    return {"status": "ok", "service": "samarsafe-api"}
+async def health_check() -> JSONResponse:
+    try:
+        async with AsyncSessionLocal() as session:
+            await session.execute(text("SELECT 1"))
+    except Exception:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "degraded",
+                "service": "silentra-api",
+                "database": "unreachable",
+            },
+        )
+    return JSONResponse(
+        status_code=200,
+        content={
+            "status": "ok",
+            "service": "silentra-api",
+            "env": settings.app_env,
+            "database": "ok",
+        },
+    )

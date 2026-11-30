@@ -103,15 +103,17 @@ Secara bawaan di `backend/app/core/config.py`, backend dapat langsung berjalan m
 CREATE DATABASE IF NOT EXISTS SILENTRA CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-### 2. Menjalankan Backend (FastAPI)
+### 2. Menjalankan Backend (FastAPI — Port 8011)
 ```powershell
 cd backend
 python -m venv .venv
 .\.venv\Scripts\pip.exe install -r requirements.txt
 copy .env.example .env
-.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8011
 ```
-Dokumentasi OpenAPI tersedia di `http://127.0.0.1:8000/docs` dan endpoint health check di `http://127.0.0.1:8000/health`.
+Dokumentasi OpenAPI tersedia di `http://127.0.0.1:8011/docs` dan endpoint health check di `http://127.0.0.1:8011/health`.
+
+> Untuk deploy produksi di VPS dengan **Docker + MySQL 8.4** pada port `8011`, lihat panduan lengkap di [`backend/DEPLOY_VPS.md`](backend/DEPLOY_VPS.md).
 
 ### 3. Menjalankan Frontend (Next.js)
 ```powershell
@@ -120,7 +122,7 @@ npm install
 npm run dev
 ```
 Buka `http://localhost:3000`.
-> Frontend otomatis tersambung **live** ke backend saat `uvicorn` berjalan di port `8000`, dan otomatis masuk ke mode pratinjau fallback lokal apabila backend sedang tidak aktif.
+> Frontend otomatis tersambung **live** ke backend saat `uvicorn` berjalan di port `8011`, dan otomatis masuk ke mode pratinjau fallback lokal apabila backend sedang tidak aktif.
 
 ---
 

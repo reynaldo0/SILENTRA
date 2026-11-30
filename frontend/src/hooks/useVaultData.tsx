@@ -298,7 +298,7 @@ export function VaultDataProvider({ children }: { children: ReactNode }) {
       if (session.isBackendLive) {
         try {
           await fetch(
-            `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1"}/evidence/${id}`,
+            `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8011/api/v1"}/evidence/${id}`,
             {
               method: "DELETE",
               headers: session.accessToken
@@ -383,7 +383,7 @@ export function VaultDataProvider({ children }: { children: ReactNode }) {
       if (session.isBackendLive) {
         try {
           await fetch(
-            `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1"}/chronology/${id}`,
+            `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8011/api/v1"}/chronology/${id}`,
             {
               method: "DELETE",
               headers: session.accessToken

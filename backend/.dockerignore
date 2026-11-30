@@ -1,0 +1,28 @@
+# Virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# Local secrets & runtime data (never bake into image)
+.env
+.env.*
+!.env.example
+!.env.docker.example
+encrypted_storage/
+*.db
+*.sqlite3
+
+# Tests & docs
+tests/
+DEPLOY_VPS.md
+
+# Git & editor files
+.git/
+.gitignore
+.vscode/
+.idea/
+*.log

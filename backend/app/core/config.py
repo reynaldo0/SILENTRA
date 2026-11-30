@@ -24,6 +24,14 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     encrypted_storage_dir: str = "./encrypted_storage"
 
+    seed_demo_data: bool = True
+    enable_docs: bool = True
+    skip_startup_init: bool = False
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env.strip().lower() == "production"
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [
@@ -42,8 +50,36 @@ class Settings(BaseSettings):
     def effective_fernet_key(self) -> bytes:
         if self.vault_master_key and not self.vault_master_key.startswith("REPLACE_"):
             return self.vault_master_key.encode("utf-8")
+        if self.is_production:
+            raise RuntimeError(
+                "VAULT_MASTER_KEY wajib diisi dengan kunci Fernet valid saat APP_ENV=production."
+            )
         # Ephemeral dev key when .env is not configured yet
         return _DEV_EPHEMERAL_FERNET_KEY
+
+    def validate_runtime_security(self) -> None:
+        """Fail fast saat production jika kunci kriptografi/JWT masih placeholder."""
+        if not self.is_production:
+            return
+        if not self.vault_master_key or self.vault_master_key.startswith("REPLACE_"):
+            raise RuntimeError(
+                "VAULT_MASTER_KEY wajib dikonfigurasi di environment production."
+            )
+        try:
+            Fernet(self.vault_master_key.encode("utf-8"))
+        except Exception as exc:
+            raise RuntimeError(
+                "VAULT_MASTER_KEY bukan kunci Fernet 32-byte url-safe base64 yang valid."
+            ) from exc
+        if (
+            not self.jwt_secret_key
+            or self.jwt_secret_key.startswith("REPLACE_")
+            or self.jwt_secret_key == "dev-ephemeral-jwt-secret-change-in-production"
+            or len(self.jwt_secret_key) < 32
+        ):
+            raise RuntimeError(
+                "JWT_SECRET_KEY wajib diisi minimal 32 karakter acak saat APP_ENV=production."
+            )
 
 
 _DEV_EPHEMERAL_FERNET_KEY = Fernet.generate_key()
