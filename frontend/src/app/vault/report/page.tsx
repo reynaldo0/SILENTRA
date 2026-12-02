@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { useVaultAuth } from "@/hooks/useVaultAuth";
 import { useVaultData } from "@/hooks/useVaultData";
-import { apiDownloadBlob } from "@/lib/api-client";
+import { apiDownloadBlob, apiRequest } from "@/lib/api-client";
 import { AppIcons, ICON_STROKE_WIDTH } from "@/lib/icon-map";
 
 type TriageCategory =
@@ -14,6 +15,38 @@ type TriageCategory =
   | "Kekerasan Seksual"
   | "KBGO / Digital"
   | "Psikis / Ekonomi";
+
+type TriageUrgency = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
+type TriageSource = "jev_ai" | "local_privacy_mode" | "fallback_local";
+
+interface TriageRecommendation {
+  urgency: TriageUrgency;
+  recommended_category: TriageCategory;
+  recommended_partner_id: string | null;
+  recommended_partner_name: string;
+  recommended_service_type: string;
+  rationale: string;
+  first_step_guidance: string;
+  source: TriageSource;
+  pii_redacted_count: number;
+  immediate_danger_suggested: boolean;
+}
+
+const URGENCY_META: Record<
+  TriageUrgency,
+  { label: string; tone: "vault-danger" | "vault-warning" | "vault-primary" | "vault-verified" }
+> = {
+  CRITICAL: { label: "DARURAT", tone: "vault-danger" },
+  HIGH: { label: "PRIORITAS TINGGI", tone: "vault-warning" },
+  MEDIUM: { label: "PRIORITAS SEDANG", tone: "vault-primary" },
+  LOW: { label: "TERKENDALI", tone: "vault-verified" },
+};
+
+const SOURCE_LABELS: Record<TriageSource, string> = {
+  jev_ai: "JEV AI (Anonim)",
+  local_privacy_mode: "Mode Lokal Aman",
+  fallback_local: "Cadangan Lokal (Circuit Breaker)",
+};
 
 const TRIAGE_CATEGORIES: ReadonlyArray<TriageCategory> = [
   "KDRT / Fisik",
@@ -31,12 +64,21 @@ const PPA_CHECKLIST = [
 
 export default function GuidedReportCenterPage() {
   const router = useRouter();
+  const { session } = useVaultAuth();
   const { evidences, chronology, supportOrgs, createHandoff } = useVaultData();
 
-  // Langkah 1: Triage
+  // Langkah 1: Triage & Asisten Rekomendasi (JEV AI / Mode Lokal Aman)
   const [triageCategory, setTriageCategory] =
     useState<TriageCategory>("KBGO / Digital");
   const [isImmediateDanger, setIsImmediateDanger] = useState(false);
+  const [triageSummary, setTriageSummary] = useState("");
+  const [consentExternalAi, setConsentExternalAi] = useState(false);
+  const [isAnalyzingTriage, setIsAnalyzingTriage] = useState(false);
+  const [triageError, setTriageError] = useState<string | null>(null);
+  const [triageResult, setTriageResult] = useState<TriageRecommendation | null>(
+    null,
+  );
+  const [triageApplied, setTriageApplied] = useState(false);
 
   // Langkah 3: Jalur Lapor
   const [activePath, setActivePath] = useState<"partner" | "self">("partner");
@@ -60,11 +102,113 @@ export default function GuidedReportCenterPage() {
   const HandshakeIcon = AppIcons.handshake;
   const ExportIcon = AppIcons.exportPdf;
   const ArrowRightIcon = AppIcons.arrowRight;
+  const SparklesIcon = AppIcons.tip;
+  const LockIcon = AppIcons.encrypted;
 
   const hasEvidence = evidences.length >= 1;
   const hasChronology = chronology.length >= 1;
 
   const effectiveOrgId = selectedOrgId || supportOrgs[0]?.id || "";
+
+  const runOfflineLocalTriage = (text: string): TriageRecommendation => {
+    const low = text.toLowerCase();
+    const isKbgo =
+      /foto|video|sebar|medsos|instagram|whatsapp|dm|akun palsu|kbgo|online|daring|kuntit/.test(
+        low,
+      );
+    const isPhysical =
+      /pukul|tampar|memar|luka|fisik|cekik|kdrt|tarik|dorong/.test(low);
+    const isCritical =
+      isImmediateDanger ||
+      /sekarang|malam ini|hari ini|bunuh|senjata|di depan rumah|darurat/.test(
+        low,
+      );
+    const category: TriageCategory = isKbgo
+      ? "KBGO / Digital"
+      : isPhysical
+        ? "KDRT / Fisik"
+        : triageCategory;
+    const urgency: TriageUrgency = isCritical
+      ? "CRITICAL"
+      : isPhysical || (isKbgo && low.includes("ancam"))
+        ? "HIGH"
+        : "MEDIUM";
+    const matchedOrg =
+      supportOrgs.find((o) =>
+        urgency === "CRITICAL"
+          ? o.serviceType === "Darurat"
+          : category === "KBGO / Digital"
+            ? o.serviceType === "KBGO"
+            : category === "KDRT / Fisik" || category === "Kekerasan Seksual"
+              ? o.serviceType === "Bantuan Hukum"
+              : o.serviceType === "Psikologis",
+      ) ?? supportOrgs[0];
+
+    return {
+      urgency,
+      recommended_category: category,
+      recommended_partner_id: matchedOrg?.id ?? null,
+      recommended_partner_name:
+        matchedOrg?.organizationName ?? "SAPA 129 (KemenPPPA)",
+      recommended_service_type: matchedOrg?.serviceType ?? "Darurat",
+      rationale:
+        "Rekomendasi disusun secara lokal di perangkat Anda tanpa mengirim data ke layanan eksternal.",
+      first_step_guidance:
+        urgency === "CRITICAL"
+          ? "Prioritaskan keselamatan fisik Anda dan hubungi SAPA 129 atau Polri 110 segera."
+          : "Amankan bukti asli di Brankas Bukti lalu ajukan rujukan ke lembaga pendamping di Langkah 03.",
+      source: "local_privacy_mode",
+      pii_redacted_count: 0,
+      immediate_danger_suggested: urgency === "CRITICAL",
+    };
+  };
+
+  const handleAnalyzeTriage = async () => {
+    const cleanText = triageSummary.trim();
+    if (cleanText.length < 10) {
+      setTriageError("Tuliskan ringkasan situasi minimal 10 karakter.");
+      return;
+    }
+    setTriageError(null);
+    setTriageApplied(false);
+    setIsAnalyzingTriage(true);
+    try {
+      if (session.isBackendLive) {
+        const res = await apiRequest<TriageRecommendation>("/triage/recommend", {
+          method: "POST",
+          body: JSON.stringify({
+            summary_text: cleanText,
+            selected_category: triageCategory,
+            is_immediate_danger: isImmediateDanger,
+            consent_external_ai: consentExternalAi,
+          }),
+        });
+        setTriageResult(res);
+      } else {
+        setTriageResult(runOfflineLocalTriage(cleanText));
+      }
+    } catch {
+      setTriageResult(runOfflineLocalTriage(cleanText));
+    } finally {
+      setIsAnalyzingTriage(false);
+    }
+  };
+
+  const handleApplyTriageRecommendation = () => {
+    if (!triageResult) return;
+    setTriageCategory(triageResult.recommended_category);
+    if (triageResult.immediate_danger_suggested) {
+      setIsImmediateDanger(true);
+    }
+    if (triageResult.recommended_partner_id) {
+      setSelectedOrgId(triageResult.recommended_partner_id);
+      setActivePath("partner");
+    }
+    if (!survivorNote.trim() && triageSummary.trim()) {
+      setSurvivorNote(triageSummary.trim());
+    }
+    setTriageApplied(true);
+  };
 
   const toggleEvidence = (id: string) => {
     setSelectedEvidenceIds((prev) =>
@@ -232,6 +376,125 @@ export default function GuidedReportCenterPage() {
                   <PhoneIcon className="h-4 w-4" strokeWidth={ICON_STROKE_WIDTH} />
                   Panggil Polri 110
                 </a>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Asisten Triage & Rekomendasi Lembaga (JEV AI / Mode Lokal Aman) */}
+        <div className="mt-5 border-t border-[var(--vault-border)] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--vault-ink)]">
+              <SparklesIcon
+                className="h-3.5 w-3.5 text-[var(--vault-primary)]"
+                strokeWidth={ICON_STROKE_WIDTH}
+              />
+              Asisten Triage &amp; Rekomendasi Lembaga (Opsional)
+            </p>
+            <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--vault-muted)]">
+              <LockIcon className="h-3 w-3" strokeWidth={ICON_STROKE_WIDTH} />
+              Berkas bukti tidak pernah dikirim ke AI
+            </span>
+          </div>
+
+          <p className="mt-1 text-xs text-[var(--vault-muted)]">
+            Bingung memilih lembaga yang tepat? Tuliskan ringkasan singkat
+            situasi Anda <strong>tanpa menyebut nama asli, NIK, atau nomor HP</strong>.
+          </p>
+
+          <textarea
+            value={triageSummary}
+            onChange={(e) => setTriageSummary(e.target.value)}
+            rows={3}
+            maxLength={600}
+            placeholder="Contoh: Mantan pasangan mengancam akan menyebarkan foto pribadi ke rekan kerja jika saya menolak bertemu..."
+            className="mt-2.5 w-full rounded-[var(--radius-sm)] border border-[var(--vault-border)] bg-[var(--vault-bg)] px-3 py-2 text-xs text-[var(--vault-ink)] placeholder:text-[var(--vault-muted)] focus:border-[var(--vault-primary)] focus:outline-none"
+          />
+
+          <label className="mt-2.5 flex items-start gap-2 text-xs text-[var(--vault-muted)] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={consentExternalAi}
+              onChange={(e) => setConsentExternalAi(e.target.checked)}
+              className="mt-0.5 h-3.5 w-3.5 accent-[var(--vault-primary)]"
+            />
+            <span>
+              Izinkan analisis anonim berbantuan <strong>JEV AI</strong> (nomor
+              HP, email, tautan, &amp; angka sensitif otomatis disamarkan di
+              server; jika tidak dicentang, analisis berjalan 100% lokal).
+            </span>
+          </label>
+
+          {triageError && (
+            <p className="mt-2 text-xs font-medium text-[var(--vault-danger)]">
+              {triageError}
+            </p>
+          )}
+
+          <div className="mt-3 flex flex-wrap items-center gap-2.5">
+            <Button
+              type="button"
+              variant="vault-outline"
+              disabled={isAnalyzingTriage}
+              onClick={handleAnalyzeTriage}
+            >
+              <SparklesIcon
+                className="h-3.5 w-3.5"
+                strokeWidth={ICON_STROKE_WIDTH}
+              />
+              {isAnalyzingTriage
+                ? "Menganalisis situasi..."
+                : "Analisis & Rekomendasikan Lembaga"}
+            </Button>
+          </div>
+
+          {triageResult && (
+            <div className="mt-4 border border-[var(--vault-border)] bg-[var(--vault-bg)] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone={URGENCY_META[triageResult.urgency].tone}>
+                    {URGENCY_META[triageResult.urgency].label}
+                  </Badge>
+                  <Badge tone="vault-primary">
+                    {triageResult.recommended_category}
+                  </Badge>
+                </div>
+                <Badge tone="neutral">
+                  {SOURCE_LABELS[triageResult.source]}
+                </Badge>
+              </div>
+
+              <p className="mt-3 text-xs font-semibold text-[var(--vault-ink)]">
+                Lembaga Direkomendasikan: {triageResult.recommended_partner_name}{" "}
+                <span className="font-normal text-[var(--vault-muted)]">
+                  ({triageResult.recommended_service_type})
+                </span>
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--vault-muted)]">
+                {triageResult.rationale}
+              </p>
+              <p className="mt-2 border-l-2 border-[var(--vault-primary)] pl-2.5 text-xs text-[var(--vault-ink)]">
+                <strong>Langkah Awal:</strong> {triageResult.first_step_guidance}
+              </p>
+
+              {triageResult.pii_redacted_count > 0 && (
+                <p className="mt-2 font-mono text-[10px] text-[var(--verified-ink)]">
+                  Privasi terjaga: {triageResult.pii_redacted_count} data
+                  sensitif (nomor/email/tautan) otomatis disamarkan sebelum
+                  analisis.
+                </p>
+              )}
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant="vault-primary"
+                  onClick={handleApplyTriageRecommendation}
+                >
+                  {triageApplied
+                    ? "Rekomendasi Diterapkan ke Langkah 03"
+                    : "Terapkan Rekomendasi ke Formulir"}
+                </Button>
               </div>
             </div>
           )}

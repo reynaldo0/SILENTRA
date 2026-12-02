@@ -179,3 +179,33 @@ class AdminAnalyticsResponse(BaseModel):
     total_handoffs: int
     handoffs_by_status: dict[str, int]
     active_cases_by_partner: dict[str, int]
+
+
+TriageUrgency = Literal["CRITICAL", "HIGH", "MEDIUM", "LOW"]
+TriageCategory = Literal[
+    "KDRT / Fisik",
+    "Kekerasan Seksual",
+    "KBGO / Digital",
+    "Psikis / Ekonomi",
+]
+TriageEngineSource = Literal["jev_ai", "local_privacy_mode", "fallback_local"]
+
+
+class TriageRecommendRequest(BaseModel):
+    summary_text: str = Field(..., min_length=10, max_length=1000)
+    selected_category: TriageCategory | None = None
+    is_immediate_danger: bool = False
+    consent_external_ai: bool = False
+
+
+class TriageRecommendResponse(BaseModel):
+    urgency: TriageUrgency
+    recommended_category: TriageCategory
+    recommended_partner_id: str | None = None
+    recommended_partner_name: str
+    recommended_service_type: str
+    rationale: str
+    first_step_guidance: str
+    source: TriageEngineSource
+    pii_redacted_count: int = 0
+    immediate_danger_suggested: bool = False

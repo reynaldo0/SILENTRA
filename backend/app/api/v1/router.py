@@ -9,6 +9,7 @@ from app.api.v1.endpoints import (
     handoff,
     mitra,
     support,
+    triage,
     verify,
 )
 
@@ -22,3 +23,4 @@ api_router.include_router(mitra.router)
 api_router.include_router(admin.router)
 api_router.include_router(verify.router)
 api_router.include_router(support.router)
+api_router.include_router(triage.router)

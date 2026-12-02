@@ -28,6 +28,16 @@ class Settings(BaseSettings):
     enable_docs: bool = True
     skip_startup_init: bool = False
 
+    # JEV Decision AI (OpenRouter) — Proposal 4.2 fail-safe circuit breaker
+    jev_enabled: bool = False
+    openrouter_api_key: str = ""
+    jev_model: str = "typesafe/jev-1.14"
+    jev_endpoint: str = "https://openrouter.ai/api/alpha/decisions"
+    jev_timeout_ms: int = 2000
+    jev_retries: int = 1
+    jev_breaker_failures: int = 3
+    jev_breaker_cooldown_s: int = 600
+
     @property
     def is_production(self) -> bool:
         return self.app_env.strip().lower() == "production"
